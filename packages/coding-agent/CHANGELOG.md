@@ -12,6 +12,7 @@
 
 ### Added
 
+- Build the standalone macOS model settings app with `bun run desktop:build` from a fresh checkout.
 - Desktop users can edit each custom model’s display name, token limits, input and tool capabilities, and reasoning levels without restarting the conversation.
 - `/reload tree` also reloads every live subagent below the current session, and `/reload` works in a subagent's view.
 - The `/reload` completion shows whether context changes are held for the warm prompt cache.

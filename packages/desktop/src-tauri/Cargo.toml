@@ -1,0 +1,18 @@
+[package]
+name = "tokenbuddy"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+agent-rpc = { package = "omp-rpc", path = "../../../sdk/rust/omp-rpc" }
+
+[profile.release]
+strip = true

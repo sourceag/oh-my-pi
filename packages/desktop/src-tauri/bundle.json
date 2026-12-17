@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "../../coding-agent/dist/omp": "tokenbuddy-runtime"
+    },
+    "macOS": {
+      "signingIdentity": "-"
+    }
+  }
+}

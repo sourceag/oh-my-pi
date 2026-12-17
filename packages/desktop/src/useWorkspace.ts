@@ -1,37 +1,76 @@
-import { invoke } from "@tauri-apps/api/core";
-import { useState } from "react";
-import type { Model, ModelSettings, Project } from "./session";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useCallback, useRef, useState } from "react";
+import type { Model, ModelSettings } from "./session";
 
 export interface Workspace extends ModelSettings {
 	error: string;
 	locked: boolean;
 	ready: boolean;
-	active: boolean;
+	connecting: boolean;
 	disconnected: boolean;
 	connectionId: number;
-	connect: (project: Project, resume: boolean) => Promise<void>;
+	connect: () => Promise<void>;
+	disconnect: () => Promise<void>;
 	refreshModelSettings: () => Promise<void>;
 	changeModel: (next: Model) => Promise<void>;
 	changeLevel: (level: string) => Promise<void>;
-	failedProject: Project | null;
 }
-
 const offline: ModelSettings = { model: null, level: null, levels: [] };
-export function useModelSettings(
-	generation: React.RefObject<number>,
-	ready: boolean,
-	setChoosing: (value: boolean) => void,
-	setError: (message: string) => void,
-) {
+export function useModelSettings(): Workspace {
+	const generation = useRef(0);
 	const [settings, setSettings] = useState<ModelSettings>(offline);
-	async function refreshModelSettings() {
+	const [connecting, setConnecting] = useState(false);
+	const [choosing, setChoosing] = useState(false);
+	const [error, setError] = useState("");
+	const locked = connecting || choosing;
+	const ready = !!settings.model && !locked;
+	const connect = useCallback(async () => {
+		if (!isTauri()) return;
+		const id = ++generation.current;
+		setConnecting(true);
+		setError("");
+		try {
+			const next = await invoke<ModelSettings>("connect", { id });
+			if (id === generation.current && next) setSettings(next);
+		} catch (e) {
+			if (id === generation.current) {
+				setSettings(offline);
+				setError(String(e));
+			}
+		} finally {
+			if (id === generation.current) setConnecting(false);
+		}
+	}, []);
+	async function disconnect() {
+		if (!ready) return;
 		const id = generation.current;
-		if (!id) return;
+		setChoosing(true);
+		try {
+			await invoke("disconnect", { id });
+			if (id === generation.current) {
+				setSettings(offline);
+				setError("");
+			}
+		} catch (e) {
+			if (id === generation.current) setError(String(e));
+		} finally {
+			if (id === generation.current) setChoosing(false);
+		}
+	}
+	async function refreshModelSettings() {
+		if (!settings.model) return connect();
+		const id = generation.current;
+		setChoosing(true);
 		try {
 			const current = await invoke<ModelSettings>("model_state", { id });
-			if (id === generation.current) setSettings(current);
+			if (id === generation.current) {
+				setSettings(current);
+				setError("");
+			}
 		} catch {
-			if (id === generation.current) setError("无法读取当前模型设置，请重新打开项目。");
+			if (id === generation.current) setError("无法读取最新模型设置，请重新连接。");
+		} finally {
+			if (id === generation.current) setChoosing(false);
 		}
 	}
 	async function changeSetting(command: "select_model" | "set_effort", params: Record<string, string>) {
@@ -55,5 +94,19 @@ export function useModelSettings(
 			setChoosing(false);
 		}
 	}
-	return { settings, setSettings, refreshModelSettings, changeSetting };
+
+	return {
+		...settings,
+		error,
+		locked,
+		ready,
+		connecting,
+		disconnected: !settings.model,
+		connectionId: generation.current,
+		connect,
+		disconnect,
+		refreshModelSettings,
+		changeModel: next => changeSetting("select_model", { provider: next.provider, modelId: next.id }),
+		changeLevel: level => changeSetting("set_effort", { level }),
+	};
 }

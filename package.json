@@ -68,6 +68,8 @@
 		"dev": "bun --cwd=packages/coding-agent src/cli.ts",
 		"dev:timing": "PI_TIMING=x bun --cwd=packages/coding-agent src/cli.ts",
 		"stats": "bun --cwd=packages/coding-agent src/cli.ts stats",
+		"desktop:dev": "bun --cwd=packages/desktop run dev",
+		"desktop:build": "bun --cwd=packages/desktop run build:app",
 		"collab:web:dev": "bun --cwd=packages/collab-web run dev",
 		"collab:relay": "bun --cwd=packages/collab-web run relay",
 		"collab:mock-host": "bun --cwd=packages/collab-web run mock-host",

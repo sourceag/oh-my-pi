@@ -22,10 +22,8 @@ pub fn provider_request(app: &AppHandle, request: &Value) -> Result<Value> {
 	}
 	let mut child = runtime::command(app)?
 		.args(["models", "--provider-request"])
-		.current_dir(app.path().resource_dir().map_err(|_| "无法定位运行资源")?)
 		.stdin(Stdio::piped())
 		.stdout(Stdio::piped())
-		.stderr(Stdio::null())
 		.spawn()
 		.map_err(|_| "无法启动供应商设置服务")?;
 	// No credentials in argv, environment variables, RPC history or diagnostics.
@@ -82,21 +80,19 @@ pub async fn provider_settings(app: AppHandle, request: Value) -> Result<Value> 
 			if let Some(model) = state
 				.model
 				.filter(|m| m.provider == format!("custom-{name}"))
-			{
-				if action == "remove"
+				&& (action == "remove"
 					|| !request["models"]
 						.as_array()
-						.is_some_and(|ids| ids.iter().any(|v| v == &model.id))
-				{
-					return Err("请先切换到其他模型，再移除当前使用的模型或供应商".into());
-				}
+						.is_some_and(|ids| ids.iter().any(|v| v == &model.id)))
+			{
+				return Err("请先切换到其他模型或断开会话，再移除当前使用的模型或供应商".into());
 			}
 		}
 		let mut result = provider_request(&app, &request)?;
-		if let Some(client) = active {
-			if client.call(&ReloadModelsCommand {}).is_err() {
-				result["warning"] = json!("配置已保存，当前会话刷新失败，请重新打开项目。");
-			}
+		if let Some(client) = active
+			&& client.call(&ReloadModelsCommand {}).is_err()
+		{
+			result["warning"] = json!("配置已保存，当前会话刷新失败，请重新连接。");
 		}
 		Ok(result)
 	})
@@ -110,7 +106,7 @@ pub async fn models(
 	query: String,
 ) -> Result<GetModelPickerSnapshotResult> {
 	blocking(move || {
-		let (client, _) = app.state::<Desktop>().connection(id)?;
+		let client = app.state::<Desktop>().connection(id)?;
 		client
 			.call(&GetModelPickerSnapshotCommand { query: Some(query), limit: Some(80) })
 			.map_err(|_| "无法读取可用模型".into())
@@ -131,7 +127,7 @@ pub async fn select_model(
 			.switching
 			.try_lock()
 			.map_err(|_| "请等待会话操作结束")?;
-		let (client, _) = desktop.connection(id)?;
+		let client = desktop.connection(id)?;
 		client
 			.call(&SetModelCommand { provider, model_id, thinking_level: None, role: None })
 			.map_err(|_| "无法切换模型，请检查模型配置和凭据")?;

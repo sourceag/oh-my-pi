@@ -3,6 +3,7 @@ import type { Workspace } from "./useWorkspace";
 
 export const levelLabels = new Map([
 	["off", "关闭"],
+	["auto", "自动"],
 	["minimal", "最低"],
 	["low", "低"],
 	["medium", "中"],
