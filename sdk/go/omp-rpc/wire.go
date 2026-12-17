@@ -8012,6 +8012,27 @@ func (v *GetAvailableModelsResult) decodeFrom(raw map[string]json.RawMessage) er
 	return nil
 }
 
+type GetModelPickerSnapshotResult struct {
+	Picker  ModelPickerResult `json:"picker"`
+	Pending bool              `json:"pending"`
+}
+
+func (v *GetModelPickerSnapshotResult) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "GetModelPickerSnapshotResult", v.decodeFrom)
+}
+
+func (v *GetModelPickerSnapshotResult) decodeFrom(raw map[string]json.RawMessage) error {
+	var out GetModelPickerSnapshotResult
+	d := fieldDecoder{raw: raw, owner: "GetModelPickerSnapshotResult"}
+	d.required("picker", &out.Picker)
+	d.required("pending", &out.Pending)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
 type GetAvailableThinkingLevelsResult struct {
 	Levels []ThinkingLevel `json:"levels"`
 }
@@ -8722,11 +8743,29 @@ func (c Commands) CycleModel(ctx context.Context) (*ModelCycleResult, error) {
 	return out, err
 }
 
+// ReloadModels sends "reload_models": Reload stored credentials and model configuration offline while the session is idle.
+func (c Commands) ReloadModels(ctx context.Context) error {
+	return c.call(ctx, "reload_models", nil, 0, nil)
+}
+
 // GetAvailableModels sends "get_available_models": List available models.
 func (c Commands) GetAvailableModels(ctx context.Context) ([]ModelInfo, error) {
 	var out GetAvailableModelsResult
 	err := c.call(ctx, "get_available_models", nil, 0, &out)
 	return out.Models, err
+}
+
+// GetModelPickerSnapshotCommand holds the parameters of "get_model_picker_snapshot".
+type GetModelPickerSnapshotCommand struct {
+	Query *string `json:"query,omitempty"`
+	Limit *int64  `json:"limit,omitempty"`
+}
+
+// GetModelPickerSnapshot sends "get_model_picker_snapshot": Return the current picker immediately. Read again while background discovery is pending.
+func (c Commands) GetModelPickerSnapshot(ctx context.Context, p GetModelPickerSnapshotCommand) (GetModelPickerSnapshotResult, error) {
+	var out GetModelPickerSnapshotResult
+	err := c.call(ctx, "get_model_picker_snapshot", p, 0, &out)
+	return out, err
 }
 
 // GetModelPickerCommand holds the parameters of "get_model_picker".

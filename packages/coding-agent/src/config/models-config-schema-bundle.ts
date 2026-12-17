@@ -17,6 +17,26 @@ import {
 	SHAPE_VARIANT_NAMES,
 } from "@oh-my-pi/snapcompact";
 import { PROVIDER_ENDPOINT_TYPES } from "./provider-endpoint-type";
+import { MODEL_THINKING_MODES } from "./provider-model-settings";
+
+/** Provider-level transports accepted by models.yml, shared by configuration clients. */
+export const PROVIDER_APIS = [
+	"openai-completions",
+	"openai-responses",
+	"openai-codex-responses",
+	"azure-openai-responses",
+	"anthropic-messages",
+	"bedrock-converse-stream",
+	"google-generative-ai",
+	"google-vertex",
+	"openrouter-decisions",
+	"openai-decisions",
+	"google-decisions",
+	"workers-ai-systemone",
+	"liquid-systemone",
+	"nace-systemone",
+	"typesafe",
+] as const;
 
 /** String vocabulary a catalog axis declares; `T` is the catalog type over that vocabulary. */
 function axisValues<T extends string>(axis: string): readonly T[] {
@@ -166,9 +186,7 @@ export const getModelsConfigSchemaBundle = once(() => {
 	// in models.yml, so preserve the sparse compat shape for each supported API.
 	const ApiCompatSchema = OpenAICompatSchema.and(BedrockCompatSchema);
 
-	const ApiSchema = type(
-		'"openai-completions" | "openai-responses" | "openai-codex-responses" | "azure-openai-responses" | "anthropic-messages" | "bedrock-converse-stream" | "google-generative-ai" | "google-vertex" | "openrouter-decisions" | "openai-decisions" | "google-decisions" | "workers-ai-systemone" | "liquid-systemone" | "nace-systemone" | "typesafe"',
-	);
+	const ApiSchema = type.enumerated(...PROVIDER_APIS);
 
 	// Models may also name a runner API (web search is built in). `validateProviderConfiguration`
 	// checks that `kind` matches the api's kind. `search` is left out with `web-search`: no api
@@ -184,9 +202,7 @@ export const getModelsConfigSchemaBundle = once(() => {
 	const StandardEffortSchema = type.enumerated(...STANDARD_EFFORTS);
 	const EffortSchema = type.enumerated(...THINKING_EFFORTS);
 
-	const ThinkingControlModeSchema = type(
-		'"effort" | "budget" | "google-level" | "anthropic-adaptive" | "anthropic-budget-effort"',
-	);
+	const ThinkingControlModeSchema = type.enumerated(...MODEL_THINKING_MODES);
 
 	/**
 	 * Accepts the canonical `efforts` vocabulary plus the legacy
@@ -438,7 +454,8 @@ export const getModelsConfigSchemaBundle = once(() => {
 		return true;
 	});
 
-	const ProviderAuthSchema = type('"apiKey" | "none" | "oauth"');
+	// "stored" uses the standard credential pool without embedding a key in this file.
+	const ProviderAuthSchema = type('"apiKey" | "none" | "oauth" | "stored"');
 
 	const ProviderConfigSchema = type({
 		/**

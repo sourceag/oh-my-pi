@@ -173,10 +173,16 @@ Important edge behavior from runtime:
 
 - `{ id?, type: "set_model", provider: string, modelId: string, thinkingLevel?: ConfiguredThinkingLevel, role?: string }`
 - `{ id?, type: "cycle_model" }`
+- `{ id?, type: "reload_models" }`
 - `{ id?, type: "get_available_models" }`
 - `{ id?, type: "get_model_picker", query?: string, limit?: number }`
+- `{ id?, type: "get_model_picker_snapshot", query?: string, limit?: number }`
+
+`reload_models` reloads credentials and the local model catalog while the session is idle. It waits for ongoing discovery to finish, then refreshes offline. It refreshes the active model’s metadata when its route is unchanged and keeps the conversation in place. Read `get_state` for the updated model and reasoning levels, or `get_model_picker` for the available choices.
 
 `get_available_models` waits for background model discovery before returning. `set_model` also waits when the requested model is not already in the available catalog; it returns the selected `Model` or a `Model not found: <provider>/<modelId>` failure. An optional `role` records the model role the switch belongs to (a quick-role pick passes its role); nothing is persisted either way.
+
+`get_model_picker_snapshot` accepts the same query and limit and returns `{ picker, pending }` immediately. `picker` holds the current `get_model_picker` result. While `pending` is true, background discovery can still add models. Clients can show the current rows and refresh the snapshot while the selector remains open.
 
 `get_model_picker` returns `{ rows, recent, total }`: omp's session model picker (alt+p) served to any client, so a remote picker lists and ranks models exactly as the TUI does. A blank `query` browses with the Recent block first (`recent` counts its leading rows; role-held and recently used models), `provider/` limits matches to a provider, and a query starting with `@` lists the ctrl+p quick roles. A row carries the roles the model holds (`roles`), the steps of its thinking slider (`thinking`) with the level the session would run it at (`thinkingLevel`), `overContext`, and `current`; a quick-role row carries `role`, which `set_model` takes back.
 

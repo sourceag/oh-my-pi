@@ -6,6 +6,7 @@ import { MODEL_KINDS, type ModelKind } from "@oh-my-pi/pi-catalog/types";
 import { APP_NAME } from "@oh-my-pi/pi-utils";
 import { Args, Command, Flags } from "@oh-my-pi/pi-utils/cli";
 import { modelsHelp as commandHelp } from "../cli/command-help";
+import { runProviderRequest } from "../cli/provider-settings";
 import { resolveModelsArgs, runModelsCommand } from "../cli/models-cli";
 
 const MODEL_KIND_OPTIONS: readonly (ModelKind | "all")[] = [...MODEL_KINDS, "all"];
@@ -25,6 +26,7 @@ export default class Models extends Command {
 
 	static flags = {
 		json: Flags.boolean({ description: "Output JSON" }),
+		"provider-request": Flags.boolean({ description: "Manage a custom provider using a JSON request on stdin" }),
 		kind: Flags.string({
 			description: "Catalog kind to list",
 			options: MODEL_KIND_OPTIONS,
@@ -55,6 +57,10 @@ export default class Models extends Command {
 
 	async run(): Promise<void> {
 		const { args, flags } = await this.parse(Models);
+		if (flags["provider-request"]) {
+			await runProviderRequest();
+			return;
+		}
 		const { action, pattern } = resolveModelsArgs(args.action, args.pattern);
 		const kind = MODEL_KIND_OPTIONS.find(option => option === flags.kind) ?? "chat";
 		await runModelsCommand({

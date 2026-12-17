@@ -5850,6 +5850,20 @@ pub struct GetAvailableModelsResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GetModelPickerSnapshotParams {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub query: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub limit: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GetModelPickerSnapshotResult {
+	pub picker: ModelPickerResult,
+	pub pending: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GetModelPickerParams {
 	/// Search text; blank browses every model, `provider/` limits matches to a provider.
 	#[serde(default, skip_serializing_if = "Option::is_none")]
@@ -7256,6 +7270,21 @@ impl Command for CycleModelCommand {
 	}
 }
 
+/// Reload stored credentials and model configuration offline while the session is idle.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ReloadModelsCommand {}
+
+impl Command for ReloadModelsCommand {
+	const NAME: &'static str = "reload_models";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = ();
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		let _ = data;
+		Ok(())
+	}
+}
+
 /// List available models.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct GetAvailableModelsCommand {}
@@ -7267,6 +7296,25 @@ impl Command for GetAvailableModelsCommand {
 
 	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
 		serde_json::from_value::<GetAvailableModelsResult>(data.unwrap_or_else(|| Value::Object(Map::new()))).map(|result| result.models)
+	}
+}
+
+/// Return the current picker immediately. Read again while background discovery is pending.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct GetModelPickerSnapshotCommand {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub query: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub limit: Option<i64>,
+}
+
+impl Command for GetModelPickerSnapshotCommand {
+	const NAME: &'static str = "get_model_picker_snapshot";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = GetModelPickerSnapshotResult;
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		serde_json::from_value::<GetModelPickerSnapshotResult>(data.unwrap_or_else(|| Value::Object(Map::new())))
 	}
 }
 

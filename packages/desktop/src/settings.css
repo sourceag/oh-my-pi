@@ -1,0 +1,35 @@
+.settings-note {
+	font-size: 13px;
+	color: var(--fg-muted);
+	line-height: 1.7;
+}
+.settings-error {
+	color: var(--err);
+	font-size: 12px;
+	margin-top: 10px;
+}
+.settings-picker {
+	margin-block: 3px 15px;
+}
+.settings-picker .matches {
+	max-height: 250px;
+}
+.settings-content .model-choice,
+.settings-content .level-trigger {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	max-width: 60%;
+	padding: 6px 10px;
+	height: 34px;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+}
+.settings-content .level-trigger {
+	overflow: hidden;
+	min-width: 0;
+}
+.settings-content .level-trigger:focus-within {
+	outline: 2px solid var(--brand);
+}

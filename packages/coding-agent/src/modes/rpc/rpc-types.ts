@@ -118,7 +118,9 @@ export type RpcCommand =
 			role?: string;
 	  }
 	| { id?: string; type: "cycle_model" }
+	| { id?: string; type: "reload_models" }
 	| { id?: string; type: "get_available_models" }
+	| { id?: string; type: "get_model_picker_snapshot"; query?: string; limit?: number }
 	| { id?: string; type: "get_model_picker"; query?: string; limit?: number }
 
 	// Thinking
@@ -604,6 +606,14 @@ export type RpcResponse =
 	  }
 
 	// Thinking
+	| {
+			id?: string;
+			type: "response";
+			command: "get_model_picker_snapshot";
+			success: true;
+			data: { picker: RpcModelPickerResult; pending: boolean };
+	  }
+	| { id?: string; type: "response"; command: "reload_models"; success: true }
 	| { id?: string; type: "response"; command: "set_thinking_level"; success: true }
 	| {
 			id?: string;

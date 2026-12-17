@@ -252,10 +252,20 @@ export const rpcCommands: readonly RpcCommandSpec[] = [
 	},
 	{ name: "cycle_model", doc: "Cycle to the next model.", result: "ModelCycleResult", nullable: true },
 	{
+		name: "reload_models",
+		doc: "Reload stored credentials and model configuration offline while the session is idle.",
+	},
+	{
 		name: "get_available_models",
 		doc: "List available models.",
 		result: { models: "ModelInfo[]" },
 		unwrap: "models",
+	},
+	{
+		name: "get_model_picker_snapshot",
+		doc: "Return the current picker immediately. Read again while background discovery is pending.",
+		params: { "query?": "string", "limit?": "number.integer" },
+		result: { picker: "ModelPickerResult", pending: "boolean" },
 	},
 	{
 		name: "get_model_picker",

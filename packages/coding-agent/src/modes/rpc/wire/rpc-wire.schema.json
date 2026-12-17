@@ -441,12 +441,34 @@
 				"clientOmit": []
 			},
 			{
+				"name": "reload_models",
+				"doc": "Reload stored credentials and model configuration offline while the session is idle.",
+				"params": null,
+				"result": null,
+				"nullable": false,
+				"unwrap": null,
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
 				"name": "get_available_models",
 				"doc": "List available models.",
 				"params": null,
 				"result": "GetAvailableModelsResult",
 				"nullable": false,
 				"unwrap": "models",
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
+				"name": "get_model_picker_snapshot",
+				"doc": "Return the current picker immediately. Read again while background discovery is pending.",
+				"params": "GetModelPickerSnapshotParams",
+				"result": "GetModelPickerSnapshotResult",
+				"nullable": false,
+				"unwrap": null,
 				"timeoutMs": null,
 				"completion": null,
 				"clientOmit": []
@@ -7232,6 +7254,32 @@
 			},
 			"required": [
 				"models"
+			]
+		},
+		"GetModelPickerSnapshotParams": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"type": "string"
+				},
+				"limit": {
+					"type": "integer"
+				}
+			}
+		},
+		"GetModelPickerSnapshotResult": {
+			"type": "object",
+			"properties": {
+				"picker": {
+					"$ref": "#/$defs/ModelPickerResult"
+				},
+				"pending": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"picker",
+				"pending"
 			]
 		},
 		"GetModelPickerParams": {

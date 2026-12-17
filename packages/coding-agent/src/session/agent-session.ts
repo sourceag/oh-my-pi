@@ -19626,10 +19626,44 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		// switched models while discovery was in flight.
 		const current = this.model;
 		if (!current || !routedModelsAreEqual(current, boundAtStartup)) return;
+		await this.refreshActiveModelMetadata("startup");
+	}
+
+	/** Rebind the same selector in place, without recording a model switch or discarding its conversation. */
+	async refreshActiveModelMetadata(source: "startup" | "settings"): Promise<void> {
+		const current = this.model;
+		if (!current || this.#isDisposed) return;
 		const found = this.#modelRegistry.find(current.provider, current.id);
 		const refreshed = found && this.#modelRegistry.fitContextWindow(withUpstreamPinOf(found, current), this.settings);
-		if (!refreshed || refreshed.contextWindow === current.contextWindow) return;
+		if (!refreshed) return;
+		if (source === "startup") {
+			if (refreshed.contextWindow === current.contextWindow) return;
+		} else {
+			// A configuration reload is not permission to switch to a different route.
+			if (
+				!routedModelsAreEqual(current, refreshed) ||
+				current.api !== refreshed.api ||
+				current.baseUrl !== refreshed.baseUrl
+			)
+				return;
+			const metadata = (model: Model) => [
+				model.name,
+				model.contextWindow,
+				model.maxTokens,
+				model.input,
+				model.supportsTools,
+				model.reasoning,
+				model.thinking,
+			];
+			if (Bun.deepEquals(metadata(current), metadata(refreshed))) return;
+		}
 		this.agent.setModel(refreshed);
+		if (
+			source === "settings" &&
+			(current.reasoning !== refreshed.reasoning || !Bun.deepEquals(current.thinking, refreshed.thinking))
+		) {
+			this.#models.restoreThinkingLevel(this.configuredThinkingLevel() ?? refreshed.thinking?.defaultLevel);
+		}
 		await this.#reconcileModelDependentState();
 		if (this.#isDisposed) return;
 		this.#emit({ type: "model_changed" });

@@ -1915,6 +1915,16 @@ export interface GetAvailableModelsResult {
 	models: ModelInfo[];
 }
 
+export interface GetModelPickerSnapshotParams {
+	query?: string;
+	limit?: number;
+}
+
+export interface GetModelPickerSnapshotResult {
+	picker: ModelPickerResult;
+	pending: boolean;
+}
+
 export interface GetModelPickerParams {
 	/** Search text; blank browses every model, `provider/` limits matches to a provider. */
 	query?: string;
@@ -2148,7 +2158,9 @@ export interface RpcWireCommands {
 	dictation_stop: { params: undefined; result: DictationStopResult };
 	set_model: { params: SetModelParams; result: ModelInfo };
 	cycle_model: { params: undefined; result: ModelCycleResult | null };
+	reload_models: { params: undefined; result: undefined };
 	get_available_models: { params: undefined; result: GetAvailableModelsResult };
+	get_model_picker_snapshot: { params: GetModelPickerSnapshotParams; result: GetModelPickerSnapshotResult };
 	get_model_picker: { params: GetModelPickerParams; result: ModelPickerResult };
 	set_thinking_level: { params: SetThinkingLevelParams; result: undefined };
 	cycle_thinking_level: { params: undefined; result: ThinkingLevelCycleResult | null };

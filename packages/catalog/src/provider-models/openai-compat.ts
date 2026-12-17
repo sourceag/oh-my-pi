@@ -382,7 +382,7 @@ function mapAnthropicModelsDev(payload: unknown, baseUrl: string): ModelSpec<"an
 	return models.sort((left, right) => left.id.localeCompare(right.id));
 }
 
-function buildAnthropicDiscoveryHeaders(apiKey: string, baseUrl: string): Record<string, string> {
+export function buildAnthropicDiscoveryHeaders(apiKey: string, baseUrl: string): Record<string, string> {
 	return {
 		"anthropic-version": resolveAnthropicApiVersion(baseUrl),
 		"anthropic-dangerous-direct-browser-access": "true",
@@ -492,7 +492,7 @@ function normalizeAnthropicBaseUrl(baseUrl: string | undefined, fallback: string
 	return value.endsWith("/") ? value.slice(0, -1) : value;
 }
 
-function toAnthropicDiscoveryBaseUrl(baseUrl: string): string {
+export function toAnthropicDiscoveryBaseUrl(baseUrl: string): string {
 	return baseUrl.endsWith("/v1") ? baseUrl : `${baseUrl}/v1`;
 }
 

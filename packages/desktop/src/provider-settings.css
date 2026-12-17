@@ -1,0 +1,315 @@
+.settings-group.provider-settings {
+	--control-radius: 3px;
+	--control-bg: var(--surface);
+	container: providers / inline-size;
+	padding-block: 13px 16px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+[data-theme="dark"] .provider-settings {
+	--control-radius: 8px;
+	--control-bg: var(--bg-inset);
+}
+.provider-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.provider-heading,
+.provider-models {
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+.provider-heading {
+	margin-bottom: 9px;
+}
+.provider-settings .provider-heading h2 {
+	margin: 0;
+}
+.provider-settings p,
+.provider-models span {
+	color: var(--fg-muted);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.6;
+}
+.provider-settings p[role="alert"] {
+	color: var(--err);
+}
+.provider-settings .provider-warning {
+	color: var(--warn);
+}
+.provider-settings .provider-http {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	padding: 8px 10px;
+	background: color-mix(in srgb, var(--warn) 9%, transparent);
+	border-radius: var(--control-radius);
+}
+.provider-http .lucide {
+	flex: none;
+	margin-top: 2px;
+}
+.provider-notice p {
+	color: var(--ok);
+}
+.provider-settings button {
+	font-size: 12px;
+	font-weight: 500;
+	gap: 5px;
+	min-height: 29px;
+	padding: 4px 9px;
+	flex: none;
+}
+.provider-settings .lucide {
+	width: 14px;
+	height: 14px;
+}
+.provider-settings .provider-action {
+	color: var(--brand);
+	background: var(--tint);
+}
+.provider-settings .provider-save {
+	color: var(--send-ink);
+	background: var(--brand);
+	padding-inline: 14px;
+}
+.provider-settings .provider-save:hover:not(:disabled) {
+	color: var(--send-ink);
+	background: var(--send-hover);
+}
+.provider-confirm .provider-delete,
+.provider-settings .provider-delete:hover:not(:disabled) {
+	color: var(--err);
+	background: color-mix(in srgb, var(--err) 10%, transparent);
+}
+.provider-item {
+	padding-block: 11px;
+	border-top: 1px solid var(--line);
+}
+.provider-item:last-child {
+	padding-bottom: 0;
+}
+.provider-summary {
+	flex: 1;
+	min-width: 0;
+}
+.provider-settings strong {
+	font-weight: 550;
+}
+.provider-summary p:first-of-type {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	user-select: text;
+}
+.provider-settings small {
+	margin-inline-start: 7px;
+	color: var(--brand);
+	font-size: 11px;
+	white-space: nowrap;
+}
+.provider-form,
+.provider-confirm {
+	border-top: 1px solid var(--line);
+	padding-top: 12px;
+	margin-top: 10px;
+	scroll-margin-top: 12px;
+	display: grid;
+	gap: 10px;
+}
+.provider-form[hidden],
+.provider-connection[hidden] {
+	display: none;
+}
+.provider-connection {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+}
+.provider-settings .provider-connection-toggle {
+	color: var(--fg-muted);
+	justify-content: flex-start;
+	padding-inline: 2px;
+	gap: 8px;
+}
+.provider-connection-toggle svg:last-child {
+	margin-inline-start: auto;
+}
+.provider-connection-toggle[aria-expanded="true"] svg:last-child {
+	transform: rotate(180deg);
+}
+.provider-settings .provider-draft-feedback {
+	color: var(--brand);
+}
+.provider-form + .provider-item {
+	margin-top: 16px;
+}
+.provider-form fieldset,
+.provider-form label {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 500;
+}
+.provider-form fieldset {
+	border: 0;
+	padding: 0;
+	gap: 10px;
+}
+.provider-pair {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+	gap: 10px;
+}
+.provider-form input:not([type="checkbox"]),
+.provider-form select,
+.provider-options {
+	min-width: 0;
+	width: 100%;
+	background: var(--control-bg);
+	border: 1px solid var(--border);
+	border-radius: var(--control-radius);
+	font: inherit;
+	font-weight: 400;
+	color: var(--fg);
+}
+.provider-form input:not([type="checkbox"]),
+.provider-form select {
+	height: 32px;
+	padding: 0 9px;
+	font-size: 13px;
+}
+.provider-form input[readonly],
+.provider-form select:disabled {
+	color: var(--fg-muted);
+	border-color: var(--line);
+}
+.provider-form :is(input, select):focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 1px;
+}
+.provider-form fieldset > p,
+.provider-connection > p {
+	margin-top: -4px;
+}
+#provider-privacy .lucide {
+	vertical-align: -2px;
+	margin-right: 5px;
+	width: 12px;
+	height: 12px;
+}
+.provider-models {
+	border-top: 1px solid var(--line);
+	padding-top: 10px;
+	font-size: 13px;
+}
+.provider-models span {
+	margin-left: 6px;
+}
+.provider-options > .provider-line {
+	border-bottom: 1px solid var(--line);
+	padding: 0 5px 0 9px;
+	color: var(--fg-muted);
+}
+.provider-options .provider-line:focus-within {
+	border-color: var(--brand);
+}
+.provider-options .provider-line input:not([type="checkbox"]) {
+	padding: 0;
+	border: none;
+	background: none;
+	outline: none;
+}
+.provider-checks {
+	max-height: clamp(154px, 36vh, 350px);
+	overflow-y: auto;
+	padding: 4px;
+}
+.provider-checks label,
+.provider-checks p {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 5px 6px;
+	border-radius: var(--control-radius);
+	font-weight: 400;
+}
+.provider-model-row {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 38px;
+	padding: 2px 4px;
+	border-radius: var(--control-radius);
+}
+.provider-model-row + .provider-model-row {
+	border-top: 1px solid var(--line);
+}
+.provider-model-row:is(:hover, :focus-within) {
+	background: var(--hover);
+}
+.provider-model-row label {
+	cursor: pointer;
+	flex: 1;
+	min-width: 0;
+	font-size: 13px;
+	align-self: stretch;
+}
+.provider-model-label {
+	min-width: 0;
+	display: grid;
+	gap: 2px;
+	line-height: 1.45;
+}
+.provider-model-id {
+	color: var(--fg-muted);
+	font-size: 11px;
+}
+.provider-options .provider-configure {
+	color: var(--fg-muted);
+	border-radius: var(--control-radius);
+	padding-inline: 8px;
+}
+.provider-options .provider-configure[data-custom="true"] {
+	color: var(--brand);
+	background: var(--tint);
+}
+.provider-options .provider-configure:hover:not(:disabled) {
+	color: var(--brand);
+	background: var(--selected);
+}
+.provider-checks input {
+	accent-color: var(--brand);
+	flex: none;
+	margin: 0;
+}
+.provider-options button,
+.provider-manual button {
+	color: var(--brand);
+}
+.provider-actions {
+	justify-content: flex-end;
+	flex-wrap: wrap;
+}
+.provider-actions p {
+	margin-right: auto;
+}
+@container providers (max-width: 398px) {
+	.provider-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.provider-line {
+		gap: 4px;
+	}
+	.provider-manual,
+	.provider-notice {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	.provider-settings button {
+		padding-inline: 6px;
+	}
+}

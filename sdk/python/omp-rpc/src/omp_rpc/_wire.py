@@ -1870,6 +1870,12 @@ class LiveConnectResult:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class GetModelPickerSnapshotResult:
+    picker: ModelPickerResult
+    pending: bool
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class GetSessionLeaseResult:
     held: tuple[str, ...]
     unknown: tuple[str, ...]
@@ -3528,6 +3534,14 @@ def parse_live_connect_result(value: object, path: str = "LiveConnectResult") ->
     )
 
 
+def parse_get_model_picker_snapshot_result(value: object, path: str = "GetModelPickerSnapshotResult") -> GetModelPickerSnapshotResult:
+    payload = expect_object(value, path)
+    return GetModelPickerSnapshotResult(
+        picker=required(payload, "picker", parse_model_picker_result, path),
+        pending=required(payload, "pending", decode_bool, path),
+    )
+
+
 def parse_get_session_lease_result(value: object, path: str = "GetSessionLeaseResult") -> GetSessionLeaseResult:
     payload = expect_object(value, path)
     return GetSessionLeaseResult(
@@ -3904,10 +3918,24 @@ class WireClient:
         data = self._command("cycle_model", params)
         return None if data is None else parse_model_cycle_result(data, "cycle_model")
 
+    def reload_models(self) -> None:
+        """Reload stored credentials and model configuration offline while the session is idle."""
+        params: dict[str, object] = {}
+        self._command("reload_models", params)
+
     def get_available_models(self) -> tuple[ModelInfo, ...]:
         """List available models."""
         params: dict[str, object] = {}
         return required(expect_object(self._command("get_available_models", params), "get_available_models"), "models", array(parse_model_info), "get_available_models")
+
+    def get_model_picker_snapshot(self, *, query: str | None = None, limit: int | None = None) -> GetModelPickerSnapshotResult:
+        """Return the current picker immediately. Read again while background discovery is pending."""
+        params: dict[str, object] = {}
+        if query is not None:
+            params["query"] = query
+        if limit is not None:
+            params["limit"] = limit
+        return parse_get_model_picker_snapshot_result(self._command("get_model_picker_snapshot", params), "get_model_picker_snapshot")
 
     def get_model_picker(self, *, query: str | None = None, limit: int | None = None) -> ModelPickerResult:
         """Model picker rows ordered and ranked as omp's session model picker shows them; a query starting with `@` lists quick roles."""
@@ -4471,6 +4499,7 @@ __all__ = [
     "FileMentionItem",
     "FileMentionMessage",
     "FormUiRequest",
+    "GetModelPickerSnapshotResult",
     "GetSessionLeaseResult",
     "Goal",
     "GoalModeState",
@@ -4676,6 +4705,7 @@ __all__ = [
     "parse_file_mention_item",
     "parse_file_mention_message",
     "parse_form_ui_request",
+    "parse_get_model_picker_snapshot_result",
     "parse_get_session_lease_result",
     "parse_goal",
     "parse_goal_mode_state",

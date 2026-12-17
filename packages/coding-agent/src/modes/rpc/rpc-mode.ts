@@ -2985,16 +2985,33 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 				return success(id, "cycle_model", result);
 			}
 
+			case "reload_models": {
+				if (!settleWatcher.isSettled()) return error(id, "reload_models", "Wait for the session to settle.");
+				const registry = session.modelRegistry;
+				await registry.awaitBackgroundRefresh();
+				await registry.authStorage.credentials.reload();
+				await registry.refresh("offline", { keepSuppressedSelectors: true });
+				await session.refreshActiveModelMetadata("settings");
+				return success(id, "reload_models");
+			}
+
 			case "get_available_models": {
 				await session.modelRegistry.awaitBackgroundRefresh();
 				const models = session.getAvailableModels();
 				return success(id, "get_available_models", { models });
 			}
 
+			case "get_model_picker_snapshot":
 			case "get_model_picker": {
 				const limit = command.limit ?? DEFAULT_MODEL_PICKER_LIMIT;
 				if (!Number.isInteger(limit) || limit < 1) {
-					return error(id, "get_model_picker", "`limit` must be a positive integer.");
+					return error(id, command.type, "`limit` must be a positive integer.");
+				}
+				if (command.type === "get_model_picker_snapshot") {
+					return success(id, command.type, {
+						picker: modelPicker.query(command.query ?? "", limit),
+						pending: session.modelRegistry.isBackgroundRefreshPending(),
+					});
 				}
 				await session.modelRegistry.awaitBackgroundRefresh();
 				return success(id, "get_model_picker", modelPicker.query(command.query ?? "", limit));
