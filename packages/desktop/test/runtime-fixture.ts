@@ -15,6 +15,7 @@ export function testEnvironment(home: string) {
 		HOME: home,
 		PATH: process.env.PATH,
 		PI_CODING_AGENT_DIR: path.join(home, "agent"),
+		PI_NEUTRAL_PROMPTS: "1",
 		NODE_ENV: "test",
 	};
 }

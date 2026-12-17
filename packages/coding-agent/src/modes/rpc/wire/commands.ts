@@ -320,6 +320,42 @@ export const rpcCommands: readonly RpcCommandSpec[] = [
 	},
 	{ name: "abort_bash", doc: "Abort the running shell command." },
 
+	{
+		name: "list_sessions",
+		doc: "Saved sessions in the active project directory, pinned first.",
+		result: { sessions: "ProjectSession[]" },
+		unwrap: "sessions",
+	},
+	{
+		name: "update_session",
+		doc: "Rename or set the pinned state of one session in the active project. Supply exactly one field.",
+		params: { sessionId: "string", "title?": "string", "pinned?": "boolean" },
+	},
+	{
+		name: "project_files",
+		doc: "Find project-relative paths for file mentions.",
+		params: { query: "string" },
+		result: { files: "string[]" },
+		unwrap: "files",
+	},
+	{
+		name: "workspace_changes",
+		doc: "Read workspace changes and optionally the patch for a listed file.",
+		params: { "file?": "string" },
+		result: {
+			root: "string",
+			baseline: "string",
+			files: "WorkspaceChange[]",
+			"diff?": "string",
+			"notice?": "string",
+		},
+	},
+	{
+		name: "get_history_page",
+		doc: "Start at the newest messages, then page toward older ones. Messages within each page stay chronological. Starting another walk replaces the snapshot.",
+		params: { "cursor?": "string", "limit?": "number.integer" },
+		result: "MessagesPage",
+	},
 	{ name: "get_session_stats", doc: "Session statistics.", result: "SessionStats" },
 	{
 		name: "get_session_lease",
@@ -337,7 +373,16 @@ export const rpcCommands: readonly RpcCommandSpec[] = [
 	{
 		name: "switch_session",
 		doc: "Switch to another session, named by exactly one of `sessionPath` (its file) or `sessionId` (resolved as `--resume <id>` resolves it: this session's directory first, then every project's, following a conversation that went on in another file). Give provider and modelId together to override the saved model; otherwise an unavailable saved model fails the request and keeps the current session.",
-		params: { "sessionPath?": "string", "sessionId?": "string", "provider?": "string", "modelId?": "string" },
+		params: {
+			"sessionPath?": "string",
+			"sessionId?": "string",
+			"provider?": "string",
+			"modelId?": "string",
+			"projectOnly?": doc(
+				"boolean",
+				"Require an exact id in the current project directory, without global fallback.",
+			),
+		},
 		result: "CancellationResult",
 	},
 	{

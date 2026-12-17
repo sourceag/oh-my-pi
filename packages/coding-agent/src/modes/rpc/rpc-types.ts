@@ -34,6 +34,8 @@ import type { TodoPhase } from "../../tools/details/todo";
 import type { LogoutAccount } from "../view-model/overlays/logout-account-selector";
 import type { LivePhase } from "../view-model/apps/live-visualizer";
 import type { RpcMessagesPage } from "./rpc-messages";
+import type { ProjectSession } from "./project-sessions";
+import type { WorkspaceChanges } from "./workspace-changes";
 import type { GoalModeState } from "../../goals/state";
 import type { RpcGoalOp, RpcGoalResult } from "./rpc-goal";
 import type { BtwHistoryRecord } from "../../session/btw-history";
@@ -149,12 +151,18 @@ export type RpcCommand =
 	| { id?: string; type: "abort_bash" }
 
 	// Session
+	| { id?: string; type: "list_sessions" }
+	| { id?: string; type: "update_session"; sessionId: string; title?: string; pinned?: boolean }
+	| { id?: string; type: "project_files"; query: string }
+	| { id?: string; type: "workspace_changes"; file?: string }
+	| { id?: string; type: "get_history_page"; cursor?: string; limit?: number }
 	| { id?: string; type: "get_session_stats" }
 	| { id?: string; type: "get_session_lease"; sessionIds: string[] }
 	| { id?: string; type: "export_html"; outputPath?: string }
 	| {
 			id?: string;
 			type: "switch_session";
+			projectOnly?: boolean;
 			sessionPath?: string;
 			sessionId?: string;
 			provider?: string;
@@ -651,6 +659,11 @@ export type RpcResponse =
 	| { id?: string; type: "response"; command: "abort_bash"; success: true }
 
 	// Session
+	| { id?: string; type: "response"; command: "list_sessions"; success: true; data: { sessions: ProjectSession[] } }
+	| { id?: string; type: "response"; command: "update_session"; success: true }
+	| { id?: string; type: "response"; command: "project_files"; success: true; data: { files: string[] } }
+	| { id?: string; type: "response"; command: "workspace_changes"; success: true; data: WorkspaceChanges }
+	| { id?: string; type: "response"; command: "get_history_page"; success: true; data: RpcMessagesPage }
 	| { id?: string; type: "response"; command: "get_session_stats"; success: true; data: SessionStats }
 	| { id?: string; type: "response"; command: "get_session_lease"; success: true; data: SessionLeaseReport }
 	| { id?: string; type: "response"; command: "export_html"; success: true; data: { path: string } }

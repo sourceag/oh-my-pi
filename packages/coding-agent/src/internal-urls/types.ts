@@ -166,6 +166,8 @@ export interface LocateOptions {
  * process facts (binary presence) in {@link ProtocolHandler.promptDoc}.
  */
 export interface SchemeHost {
+	/** Omit CLI-specific documentation links for an embedded host. */
+	neutralHost?: boolean;
 	/** Loaded skills are readable through an active tool. */
 	skillUriAccess: boolean;
 	/** Number of rulebook rules addressable through rule://. */

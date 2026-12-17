@@ -374,6 +374,7 @@ export class AgentProtocolHandler implements ProtocolHandler {
 			.render(agentPromptDoc, {
 				subagent: host.subagent,
 				crossInstanceAgents: host.crossInstanceAgents,
+				neutralHost: host.neutralHost === true,
 				messaging: host.agentMessaging !== false,
 			})
 			.trim();

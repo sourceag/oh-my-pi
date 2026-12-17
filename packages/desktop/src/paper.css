@@ -1,0 +1,299 @@
+/* Architectural drawing board. The grid belongs to the blank sheet, never to code or text. */
+:root {
+	--shell: #efeee8;
+	--surface: #faf9f4;
+	--fg: #292e2f;
+	--fg-muted: #525a59;
+	--fg-faint: #69706e;
+	--line: #dbdcd4;
+	--border: #c5c8be;
+	--edge: #a8aea4;
+	--bg-inset: #eeeee7;
+	--bg-raised: #f6f5ef;
+	--hover: #e3e4db;
+	--selected: #e1e3db;
+	--brand: #ac4824;
+	--tint: #fae8dc;
+	--ok: #3b725d;
+	--err: #9e3528;
+	--warn: #995610;
+	--panel-shadow: none;
+	--shadow: 3px 3px 0 #444b4312;
+	--send-ink: #fffef6;
+	--send-hover: #8c381d;
+	--frame-radius: 2px;
+	--draft-ink: #414945;
+	--paper: #fffef9;
+	--grid-minor: #666e6410;
+	--grid-major: #666e640b;
+}
+
+/* The settings preview also appears when the active theme is dark. */
+.swatch-light,
+.swatch-system {
+	--paper-sample:
+		repeating-linear-gradient(0deg, #51584c18 0 1px, transparent 1px 8px),
+		repeating-linear-gradient(90deg, #51584c18 0 1px, transparent 1px 8px), linear-gradient(#faf9f3, #faf9f3);
+	background: var(--paper-sample);
+}
+.swatch-light .sample-window {
+	border: 1px solid #777c73;
+	background: linear-gradient(to top, #dedfd7 30%, #fffdf6 30%);
+	box-shadow: 2px 2px #23282313;
+}
+
+[data-theme="light"] {
+	& .shell {
+		padding: 0;
+	}
+	& .surface {
+		border-width: 0 0 0 1px;
+	}
+	& .shell:not(.with-nav) main {
+		border-left: none;
+	}
+	& .bar,
+	& .sidebar-top {
+		height: 54px;
+		border-bottom: 1px solid var(--border);
+	}
+	& .sidebar {
+		padding: 0 10px 0 13px;
+	}
+	& .sidebar-top {
+		margin-inline: -13px -14px;
+		padding-right: 13px;
+	}
+	& .sidebar-bottom {
+		border-top: 1px solid var(--border);
+		padding-block: 13px;
+	}
+	& .nav-actions {
+		margin-top: 14px;
+		gap: 5px;
+	}
+	& kbd,
+	& .wordmark {
+		font-family: var(--font-mono);
+	}
+	& .wordmark {
+		letter-spacing: -0.75px;
+	}
+	& .glyph {
+		color: var(--fg);
+	}
+	& .glyph circle {
+		fill: var(--brand);
+	}
+	& .bar .title::before {
+		content: "";
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border: 1px solid var(--brand);
+		background: var(--brand);
+		box-shadow: inset 0 0 0 1px var(--surface);
+		margin-right: 9px;
+		vertical-align: 1px;
+	}
+	& .status i {
+		border-radius: 0;
+	}
+	& .project-label {
+		border-top: 1px solid var(--border);
+		padding-top: 15px;
+		margin: 16px 0 6px;
+	}
+	& .project-label button:first-child {
+		padding-left: 9px;
+		letter-spacing: 0.1em;
+	}
+	& .project-label .icon-button {
+		margin-right: 4px;
+	}
+	& button,
+	& .modal,
+	& .flyout,
+	& .user,
+	& .entry,
+	& .tv-card,
+	& .tr-md pre,
+	& .dialog,
+	& .policy,
+	& .search-field,
+	& .error,
+	& .keys kbd {
+		border-radius: 3px;
+	}
+	& .nav-item.new-session,
+	& .thread-row[aria-current] {
+		background: var(--fg);
+		color: var(--paper);
+	}
+	& .nav-item.new-session:hover:not(:disabled),
+	& .thread-row[aria-current]:hover:not(:disabled) {
+		background: var(--draft-ink);
+	}
+	& .nav-item.new-session kbd {
+		color: #d0d2c9;
+	}
+	& .nav-item.new-session svg,
+	& .thread-row[aria-current] svg {
+		color: var(--paper);
+	}
+	& .project-row:hover:not(:disabled) {
+		color: var(--brand);
+	}
+	& .sidebar .empty-project {
+		margin-left: 10px;
+	}
+	& .bar,
+	& .info {
+		background: var(--bg-raised);
+	}
+	& .activity {
+		margin-left: 0;
+	}
+	& .activity .bar {
+		border-bottom-color: var(--border);
+	}
+	& .stage.blank {
+		background-image:
+			linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px),
+			linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+		background-size:
+			24px 24px,
+			24px 24px,
+			120px 120px,
+			120px 120px;
+		background-position: center center;
+	}
+	& .stage.blank::before,
+	& .stage.blank::after {
+		--tick: linear-gradient(#858b80 0 0);
+		content: "";
+		position: absolute;
+		left: 15px;
+		right: 15px;
+		height: 13px;
+		pointer-events: none;
+		background:
+			var(--tick) left 6px center / 1px 13px,
+			var(--tick) left center / 13px 1px,
+			var(--tick) right 6px center / 1px 13px,
+			var(--tick) right center / 13px 1px;
+		background-repeat: no-repeat;
+	}
+	& .stage.blank::before {
+		top: 15px;
+	}
+	& .stage.blank::after {
+		bottom: 15px;
+	}
+	& .welcome h1 {
+		font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+		font-weight: 600;
+		letter-spacing: 0.045em;
+		text-shadow: 0 0 9px var(--surface);
+	}
+	& .composer {
+		background: var(--paper);
+		border-color: #71786f;
+		border-radius: 2px;
+		transition:
+			border-color 0.13s,
+			box-shadow 0.13s;
+	}
+	& .composer:focus-within {
+		border-color: var(--brand);
+		box-shadow: 3px 3px 0 #ac482421;
+	}
+	& .blank .composer::after {
+		--pin: linear-gradient(currentColor 0 0);
+		content: "";
+		position: absolute;
+		pointer-events: none;
+		color: var(--draft-ink);
+		inset: -6px;
+		background:
+			var(--pin) left 5px top / 1px 13px,
+			var(--pin) left top 5px / 13px 1px,
+			var(--pin) right 5px top / 1px 13px,
+			var(--pin) right top 5px / 13px 1px,
+			var(--pin) left 5px bottom / 1px 13px,
+			var(--pin) left bottom 5px / 13px 1px,
+			var(--pin) right 5px bottom / 1px 13px,
+			var(--pin) right bottom 5px / 13px 1px;
+		background-repeat: no-repeat;
+	}
+	& .blank .composer:focus-within::after {
+		color: var(--brand);
+	}
+	& .toolbar {
+		border-top: 1px solid var(--line);
+		background: var(--bg-raised);
+		padding: 7px 10px;
+	}
+	& .tool-button.approval svg,
+	& .policy svg {
+		color: var(--brand);
+	}
+	& .send {
+		border-radius: 2px;
+	}
+	& .suggestions {
+		gap: 0;
+		border: 1px solid var(--border);
+		width: fit-content;
+		margin-inline: auto;
+		background: var(--surface);
+	}
+	& .suggestions button {
+		border: 0;
+		box-shadow: none;
+		border-radius: 0;
+		background: transparent;
+	}
+	& .suggestions button:not(:first-child) {
+		border-left: 1px solid var(--border);
+	}
+	& .suggestions button:hover:not(:disabled) {
+		color: var(--brand);
+		background: var(--tint);
+	}
+	& .user {
+		border: 1px solid var(--line);
+		background: var(--bg-raised);
+	}
+	& .modal,
+	& .flyout {
+		box-shadow:
+			4px 4px 0 #222c2414,
+			0 12px 40px #23292019;
+		border-color: var(--edge);
+		background: var(--paper);
+	}
+	& .modal-heading {
+		border-bottom: 1px solid var(--border);
+		padding-bottom: 12px;
+	}
+	& .dialog {
+		border-left: 2px solid var(--brand);
+	}
+}
+.elevation {
+	display: block;
+	width: min(88%, 540px, 69vh);
+	height: auto;
+	margin-bottom: clamp(13px, 2.6vh, 25px);
+	pointer-events: none;
+	user-select: none;
+}
+@media (max-height: 630px) {
+	.elevation {
+		width: min(83%, 57vh);
+		margin-bottom: 10px;
+	}
+}

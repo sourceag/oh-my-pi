@@ -1,5 +1,6 @@
 import * as net from "node:net";
 import * as tls from "node:tls";
+import { localIPv4Range } from "@oh-my-pi/pi-utils/ipv4";
 import * as logger from "@oh-my-pi/pi-utils/logger";
 import { AbortError } from "../error/abort";
 import { StreamTimeoutError, ValidationError } from "../error/validation";
@@ -36,16 +37,7 @@ export function isLocalOrMetadataHost(host: string): boolean {
 	// 192.168/16) and link-local (169.254/16 — covers IMDS 169.254.169.254 and
 	// ECS credentials 169.254.170.2). None are reachable through a remote egress
 	// proxy, and credential/metadata probes must never leak to one.
-	const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
-	if (v4) {
-		const a = Number(v4[1]);
-		const b = Number(v4[2]);
-		if (a === 127 || a === 10 || a === 0) return true;
-		if (a === 169 && b === 254) return true;
-		if (a === 192 && b === 168) return true;
-		if (a === 172 && b >= 16 && b <= 31) return true;
-		return false;
-	}
+	if (localIPv4Range(ip)) return true;
 
 	// IPv6 loopback (::1), unspecified (::), link-local (fe80::/10) and
 	// unique-local (fc00::/7 — covers EC2 IPv6 IMDS fd00:ec2::254).

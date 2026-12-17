@@ -1,0 +1,113 @@
+.changes {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	min-width: 0;
+	font-size: 12px;
+}
+.changes-header,
+.changes-message {
+	padding: 10px 14px;
+	color: var(--fg-muted);
+	overflow-wrap: anywhere;
+}
+.changes-header {
+	border-bottom: 1px solid var(--line);
+}
+.changes-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--fg);
+}
+.changes-toolbar strong {
+	flex: 1;
+	font-weight: 550;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.changes-baseline {
+	margin: 5px 0;
+	color: var(--fg);
+}
+.changes-notice {
+	background: color-mix(in srgb, var(--warn) 9%, transparent);
+}
+.changes-files {
+	overflow: auto;
+	padding: 5px;
+	overscroll-behavior: contain;
+}
+.changes-files:has([aria-pressed="true"]) {
+	max-height: 34%;
+	min-height: 56px;
+}
+.changes-files button {
+	width: 100%;
+	justify-content: space-between;
+	padding: 6px 9px;
+	text-align: left;
+}
+.changes-files button[aria-pressed="true"] {
+	background: var(--selected);
+	color: var(--brand);
+}
+.changes-name {
+	display: flex;
+	flex-direction: column;
+}
+.changes-name span + span,
+.changes-files small {
+	font-size: 11px;
+	color: var(--fg-muted);
+}
+.changes-file {
+	border-top: 1px solid var(--line);
+	padding: 4px 12px 4px 14px;
+}
+.changes-diff {
+	flex: 1;
+	min-height: 80px;
+	margin: 0;
+	padding: 6px 0 14px;
+	background: var(--bg-inset);
+	font: 12px/1.6 var(--font-mono);
+	tab-size: 4;
+	overflow: auto;
+	overscroll-behavior: contain;
+	user-select: text;
+}
+.changes-diff.wrap {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.changes-diff span {
+	display: block;
+	min-width: 100%;
+	width: max-content;
+	padding: 0 12px;
+}
+.changes-diff.wrap span {
+	width: auto;
+}
+.changes-diff .stage {
+	font-weight: 600;
+	padding-block: 4px;
+}
+.changes-diff .meta {
+	color: var(--fg-muted);
+}
+.changes-diff .hunk {
+	color: var(--brand);
+	background: color-mix(in srgb, var(--brand) 7%, transparent);
+}
+.changes-diff .add {
+	color: var(--ok);
+	background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.changes-diff .remove {
+	color: var(--err);
+	background: color-mix(in srgb, var(--err) 10%, transparent);
+}

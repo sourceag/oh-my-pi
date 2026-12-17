@@ -441,7 +441,7 @@ Loading models.yml checks a `modelOverrides` `kind` only against an api the file
 
 ### Allowed auth/discovery values
 
-- `auth`: `apiKey` (default), `none`, or `oauth`. `none` and `oauth` waive the custom-provider `apiKey` requirement, but `oauth` does not create credentials or register a login flow. It forces OAuth-style request shaping; a usable credential must come from stored auth, environment, or a configured key. Custom `anthropic-messages` models also use OAuth-style shaping when `auth` is omitted; set `auth: apiKey` for plain API-key shaping.
+- `auth` accepts `apiKey` (default), `stored`, `none`, or `oauth`. `stored` lets a custom provider use its existing runtime credentials without putting a key in the file. It still needs resolvable credentials to be selectable. `none` and `oauth` also waive the `apiKey` requirement. `oauth` does not create credentials or register a login flow. It forces OAuth-style request shaping; a usable credential must come from stored auth, environment, or a configured key. Custom `anthropic-messages` models also use OAuth-style shaping when `auth` is omitted; set `auth: apiKey` for plain API-key shaping.
 - `type`: an engine or gateway id from the [Endpoint type](#endpoint-type-type) table.
 - `discovery.type`: `ollama`, `llama.cpp`, `lm-studio`, `openai-models-list`, `proxy`, `litellm`, `openrouter`, or `apple-foundation-models`. Apple's transport is registered implicitly on supported Macs; `apple-foundation-models` is not an allowed `api` value in this YAML schema.
 - `discovery.injectV1`: optional boolean, default `true`, for `openai-models-list`. Set `false` to fetch the model list from `{baseUrl}/models` without injecting `/v1` — for gateways that root their OpenAI-compatible surface at a versioned path (e.g. `https://api.opper.ai/v3/compat`) where the forced `/v1/models` returns a different, smaller model list. Query strings in `baseUrl` are ignored, matching the default mode.
@@ -459,7 +459,7 @@ Loading models.yml checks a `modelOverrides` `kind` only against an api the file
 Required:
 
 - `baseUrl`
-- `apiKey` unless `auth: none` or `auth: oauth`
+- `apiKey` unless `auth` is `stored`, `none`, or `oauth`
 - `api` at provider level or each model (provider `type` defaults it to `openai-completions`)
 
 ### Override-only provider (`models` missing or empty)

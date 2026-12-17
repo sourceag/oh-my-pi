@@ -1,0 +1,30 @@
+.timeline {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	position: relative;
+}
+.timeline .log {
+	overflow-anchor: none;
+}
+.timeline .latest {
+	top: auto;
+	bottom: 4px;
+}
+.timeline-earlier {
+	align-self: center;
+	padding: 5px 12px;
+	color: var(--fg-muted);
+	font-size: 12px;
+}
+.timeline-row {
+	position: absolute;
+	inset: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: inherit;
+}
+/* Include the transcript's normal or compact gap in each measured row. */
+.timeline-row:not([data-last])::after {
+	content: "";
+}

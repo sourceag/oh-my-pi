@@ -783,6 +783,18 @@ export interface SessionStats {
 	contextUsage?: ContextUsage;
 }
 
+export interface ProjectSession {
+	id: string;
+	title: string;
+	modified: number;
+	pinned: boolean;
+}
+
+export interface WorkspaceChange {
+	path: string;
+	status: string;
+}
+
 export interface MessagesPage {
 	messages: AgentMessage[];
 	totalMessages: number;
@@ -1978,6 +1990,41 @@ export interface BashParams {
 	excludeFromContext?: boolean;
 }
 
+export interface ListSessionsResult {
+	sessions: ProjectSession[];
+}
+
+export interface UpdateSessionParams {
+	sessionId: string;
+	title?: string;
+	pinned?: boolean;
+}
+
+export interface ProjectFilesParams {
+	query: string;
+}
+
+export interface ProjectFilesResult {
+	files: string[];
+}
+
+export interface WorkspaceChangesParams {
+	file?: string;
+}
+
+export interface WorkspaceChangesResult {
+	root: string;
+	baseline: string;
+	files: WorkspaceChange[];
+	diff?: string;
+	notice?: string;
+}
+
+export interface GetHistoryPageParams {
+	cursor?: string;
+	limit?: number;
+}
+
 export interface GetSessionLeaseParams {
 	sessionIds: string[];
 }
@@ -2000,6 +2047,8 @@ export interface SwitchSessionParams {
 	sessionId?: string;
 	provider?: string;
 	modelId?: string;
+	/** Require an exact id in the current project directory, without global fallback. */
+	projectOnly?: boolean;
 }
 
 export interface BranchParams {
@@ -2175,6 +2224,11 @@ export interface RpcWireCommands {
 	abort_retry: { params: undefined; result: undefined };
 	bash: { params: BashParams; result: BashResult };
 	abort_bash: { params: undefined; result: undefined };
+	list_sessions: { params: undefined; result: ListSessionsResult };
+	update_session: { params: UpdateSessionParams; result: undefined };
+	project_files: { params: ProjectFilesParams; result: ProjectFilesResult };
+	workspace_changes: { params: WorkspaceChangesParams; result: WorkspaceChangesResult };
+	get_history_page: { params: GetHistoryPageParams; result: MessagesPage };
 	get_session_stats: { params: undefined; result: SessionStats };
 	get_session_lease: { params: GetSessionLeaseParams; result: GetSessionLeaseResult };
 	export_html: { params: ExportHtmlParams; result: ExportHtmlResult };

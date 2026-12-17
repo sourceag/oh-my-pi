@@ -364,6 +364,8 @@ export const stateDefs = {
 		"editRejections?": doc("Record<string, number>", "Failed edits by the engine's `errorKind`."),
 		"contextUsage?": "ContextUsage",
 	},
+	ProjectSession: { id: "string", title: "string", modified: "number.integer", pinned: "boolean" },
+	WorkspaceChange: { path: "string", status: "string" },
 	MessagesPage: {
 		messages: "AgentMessage[]",
 		totalMessages: "number.integer",

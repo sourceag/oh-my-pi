@@ -97,7 +97,9 @@ import { isRpcHostToolResult, isRpcHostToolUpdate, RpcHostToolBridge } from "./h
 import { isRpcHostUriResult, RpcHostUriBridge } from "./host-uris";
 import { MAX_RPC_FRAME_BYTES, MAX_RPC_REASSEMBLED_BYTES, RpcFrameEncoder } from "./rpc-frame";
 import { claimRpcInput, readRpcInputFrames } from "./rpc-input";
-import { pageRpcMessages, RPC_MESSAGES_PAGE_BUSY_ERROR, RpcMessagesPageError } from "./rpc-messages";
+import { pageRpcMessages, RPC_MESSAGES_PAGE_BUSY_ERROR, RpcMessagesPageError, RpcHistoryWindow } from "./rpc-messages";
+import { listProjectSessions, updateProjectSession, projectSessionPath, projectFiles } from "./project-sessions";
+import { workspaceChanges } from "./workspace-changes";
 import { RpcBtwController } from "./rpc-btw";
 import { RpcGoalController } from "./rpc-goal";
 import { DEFAULT_MODEL_PICKER_LIMIT, RpcModelPicker } from "./rpc-model-picker";
@@ -2236,6 +2238,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 	await emitAvailableCommandsUpdate();
 
 	const inputGate = new RpcUserInputGate();
+	const historyWindow = new RpcHistoryWindow();
 	// A pre-clear hook or queued admission can finish *during* reset (e.g. while session_clear
 	// extensions run). Wait for its outcome before admitting that frame or discarding it.
 	let clearingContext: Promise<void> | undefined;
@@ -2529,6 +2532,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 					if (!result) {
 						return error(id, "clear_context", new SessionBusyError("clear the context").message, "session_busy");
 					}
+					historyWindow.reset();
 					inputGate.commitSessionChange(command);
 					// Clearing can close a paused run without an agent_end for its prompts or settle subscribers.
 					promptResults.abortOpen();
@@ -2551,9 +2555,17 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 				}
 				const requestedModel =
 					command.type === "switch_session" ? await resolveRequestedRpcModel(session, command) : undefined;
+				if (command.type === "switch_session" && command.projectOnly && command.sessionPath !== undefined) {
+					return error(id, command.type, "A project-scoped switch requires a session id only");
+				}
 				const change: RpcSessionChangeCommand =
 					command.type === "switch_session"
-						? { ...command, sessionPath: await resolveRpcSessionPath(session.sessionManager, command) }
+						? {
+								...command,
+								sessionPath: command.projectOnly
+									? await projectSessionPath(session.sessionManager, command.sessionId ?? "")
+									: await resolveRpcSessionPath(session.sessionManager, command),
+							}
 						: command;
 				if (command.type === "new_session" && command.sessionId !== undefined) {
 					await session.sessionManager.assertSessionIdAvailable(command.sessionId);
@@ -2584,6 +2596,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 					await goalController.settled();
 				}
 				if (!result.data.cancelled) {
+					historyWindow.reset();
 					inputGate.commitSessionChange(command);
 					// `branch` leaves a live run streaming to its normal yield; new/switch detach it.
 					if (command.type !== "branch" && command.type !== "fork") promptResults.abortOpen();
@@ -2639,6 +2652,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 							"ask_reanswer_unsupported",
 						);
 					}
+					if (!result.cancelled) historyWindow.reset();
 					return success(id, "navigate_tree", {
 						cancelled: result.cancelled,
 						aborted: result.aborted,
@@ -2681,6 +2695,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 					await goalController.settled();
 				}
 				if (!result.cancelled) {
+					historyWindow.reset();
 					inputGate.commitSessionChange(command);
 					// Opening the session that is already open switches nothing and leaves a live run
 					// going. Any real open (switch or new) changes the file, even when an aliased path
@@ -3126,6 +3141,32 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 			// =================================================================
 			// Session
 			// =================================================================
+
+			case "list_sessions":
+				return success(id, command.type, { sessions: await listProjectSessions(session.sessionManager) });
+			case "update_session": {
+				await updateProjectSession(session, command);
+				return success(id, command.type);
+			}
+			case "project_files":
+				return success(id, command.type, {
+					files: await projectFiles(session.sessionManager.getCwd(), command.query),
+				});
+			case "workspace_changes":
+				return success(id, command.type, await workspaceChanges(session.sessionManager.getCwd(), command.file));
+			case "get_history_page": {
+				try {
+					return success(
+						id,
+						command.type,
+						historyWindow.page(session.sessionManager.getSessionId(), session.messages, command),
+					);
+				} catch (pageError) {
+					if (pageError instanceof RpcMessagesPageError)
+						return error(id, command.type, pageError.message, pageError.code);
+					throw pageError;
+				}
+			}
 
 			case "get_session_stats": {
 				// A resumed session's persisted subagents count toward its credits from the first call.

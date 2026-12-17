@@ -254,10 +254,14 @@ correlate it via `id`. Ordering across concurrent commands is not guaranteed
 
 ### Session
 
+- `{ id?, type: "list_sessions" }` returns `{sessions: [{id, title, modified, pinned}]}` for the current session directory. Pinned rows come first. Modification times are Unix milliseconds.
+- `{ id?, type: "update_session", sessionId, title?, pinned? }` renames or pins one visible project session. Supply exactly one of the two optional fields. A rename of a session held by another writer fails.
+- `{ id?, type: "project_files", query }` returns `{files}` with matching project-relative paths for file mentions.
+- `{ id?, type: "workspace_changes", file? }` lists Git changes under the current directory. A listed relative path also requests a bounded patch. Inspect `baseline` and `notice` before displaying the results. Existing changes are included.
 - `{ id?, type: "get_session_stats" }`
 - `{ id?, type: "get_session_lease", sessionIds: string[] }` → `data: { held: string[], unknown: string[] }`: which sessions a running omp (this process included) owns, probed without taking their ownership leases. Ids in neither list are free; `unknown` ids could not be probed. `omp session lease --json -- <id>...` answers the same without an RPC child (`--` keeps ids starting with `-` from parsing as options).
 - `{ id?, type: "export_html", outputPath?: string }`
-- `{ id?, type: "switch_session", sessionPath?: string, sessionId?: string, provider?: string, modelId?: string }` — give exactly one of `sessionPath` (the session file) or `sessionId`. An id resolves as `--resume <id>` does: this session's directory first, then every project's, and a conversation that went on in another file opens there. An unknown id fails with `Session "<id>" not found` before any session change.
+- `{ id?, type: "switch_session", sessionPath?: string, sessionId?: string, provider?: string, modelId?: string, projectOnly?: boolean }` — with `projectOnly: true`, supply only an exact ID from `list_sessions` and disable cross-project fallback. Otherwise give exactly one of `sessionPath` (the session file) or `sessionId`. An id resolves as `--resume <id>` does: this session's directory first, then every project's, and a conversation that went on in another file opens there. An unknown id fails with `Session "<id>" not found` before any session change.
 - `{ id?, type: "branch", entryId: string }`
 - `{ id?, type: "fork", entryId?: string }`
 - `{ id?, type: "navigate_tree", entryId: string, summarize?: boolean, customInstructions?: string }` → `data: { cancelled: boolean, aborted?: true, editorText?: string }`
@@ -280,6 +284,7 @@ correlate it via `id`. Ordering across concurrent commands is not guaranteed
 
 - `{ id?, type: "get_messages" }`
 - `{ id?, type: "get_messages_page", cursor?: string, limit?: number }`
+- `{ id?, type: "get_history_page", cursor?: string, limit?: number }` starts at the newest end of a frozen conversation and pages toward older messages, preserving chronological order within each page. Prepend pages and append live events separately. Opening another history walk, ending the walk or changing sessions invalidates its cursor. The result and page limits match `get_messages_page`.
 
 `get_messages_page` returns a stable chronological page with `messages`, `totalMessages`, and an opaque `nextCursor` when more messages remain. Cursors are bound to the session ID, durable leaf, and message count. The server rejects stale cursors if the session changes between requests, and refuses to start a paging walk while the session is streaming or compacting. Failed page requests carry a machine-readable `code` on the error response — `session_busy` (session is streaming or compacting) or `stale_cursor` (the snapshot behind the cursor changed, e.g. a background bash appended a message between pages) — so clients can react without matching error-message text. Pages default to 100 messages; `limit` must be an integer from 1 through 256. The page builder normally caps serialized message content at 768 KiB, but always includes at least one message, so a single large message can exceed that budget. A v1 caller can page ordinary histories, but an individual message whose response exceeds the 1 MiB physical-frame ceiling produces an overflow error; retrieving it losslessly requires negotiated v2 framing.
 

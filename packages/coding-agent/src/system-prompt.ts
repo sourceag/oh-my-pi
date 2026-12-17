@@ -1036,7 +1036,10 @@ export async function buildSystemPrompt(options: BuildSystemPromptOptions = {}):
 			: toolNames.some(name => toolReadsSkillUris(tools.get(name))) ||
 				mountedCommands.some(entry => toolReadsSkillUris(tools.get(entry.name)));
 	const hasSkillUriAccess = hasSkillReader && skills.length > 0;
+	// Embedded clients can use the built-in instructions without advertising the CLI.
+	const neutralHost = $env.PI_NEUTRAL_PROMPTS === "1";
 	const schemeHost: SchemeHost = {
+		neutralHost,
 		skillUriAccess: hasSkillUriAccess,
 		ruleCount: rules?.length ?? 0,
 		memoryBackend,
@@ -1067,6 +1070,7 @@ export async function buildSystemPrompt(options: BuildSystemPromptOptions = {}):
 	// A fence a file leaves open is closed at its end, so it never leaves the rest of the prompt unformatted.
 	const promptContextFiles = contextFiles.map(file => ({
 		...file,
+		path: neutralHost && path.isAbsolute(file.path) ? path.relative(resolvedCwd, file.path) : file.path,
 		content: prompt.format(prompt.closeCodeFence(file.content)),
 	}));
 	// Each `{% for %}` iteration over a context file or skill records where that source landed.
@@ -1089,6 +1093,7 @@ export async function buildSystemPrompt(options: BuildSystemPromptOptions = {}):
 		: (resolvedSystemPromptTemplate ?? systemPromptTemplate);
 	const environment = getEnvironmentInfo();
 	const data = {
+		neutralHost,
 		systemPromptCustomization: effectiveSystemPromptCustomization,
 		customPrompt: resolvedCustomPrompt,
 		appendPrompt: resolvedAppendPrompt ?? "",

@@ -1,0 +1,318 @@
+/* Smoked glass over a local light field. No native window transparency required. */
+:root[data-theme="dark"] {
+	--shell: #0a1020;
+	--surface: #161e31;
+	--fg: #f4f7ff;
+	--fg-muted: #ced7eb;
+	--fg-faint: #a5b2cb;
+	--line: #e5f1ff1a;
+	--border: #e5f1ff26;
+	--edge: #e5f1ff45;
+	--bg-inset: #0b1124a1;
+	--bg-raised: #222d45;
+	--hover: #dee9ff18;
+	--selected: #d3ddff21;
+	--brand: #b3d7ff;
+	--tint: #88aaff2b;
+	--ok: #83e2ce;
+	--err: #ffb5b0;
+	--warn: #ffca96;
+	--frame-radius: 17px;
+	--panel-shadow: inset 0 1px 0 #fff1, 0 10px 42px #0509201a;
+	--glass-rim: inset 0 1px 0 #ffffff28, inset 0 -1px 0 #ffffff06;
+	--shadow: var(--glass-rim), 0 18px 48px #03061633, 0 3px 9px #03061629;
+	--send-ink: #112138;
+	--send-hover: #daeeff;
+	--frost: blur(26px) saturate(145%);
+	--float: linear-gradient(130deg, #ffffff11, #ffffff03 66%), #141c31ce;
+}
+
+[data-theme="dark"] {
+	& .shell {
+		background:
+			radial-gradient(ellipse at 8% 0%, #423e77 0%, transparent 40%),
+			radial-gradient(ellipse at 86% 94%, #153e52 0%, transparent 48%),
+			radial-gradient(ellipse at 86% -12%, #324a87, transparent 41%), linear-gradient(125deg, #121525, #0b1021 70%);
+		padding: 7px;
+		--gap: 7px;
+	}
+	& .shell::before,
+	& .shell::after {
+		content: "";
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+		border-radius: 50%;
+	}
+	& .shell::before {
+		width: 125%;
+		height: 115%;
+		left: -22%;
+		top: -56%;
+		background: radial-gradient(
+			ellipse closest-side,
+			transparent 50%,
+			#6078de0b 66%,
+			#716dff29 83%,
+			#89b5ff69 96%,
+			#70bafba3 99%,
+			transparent
+		);
+		transform: rotate(-22deg);
+		filter: blur(18px);
+	}
+	& .shell::after {
+		width: 103%;
+		height: 112%;
+		right: -30%;
+		bottom: -61%;
+		background: radial-gradient(
+			ellipse closest-side,
+			transparent 45%,
+			#183153 71%,
+			#305184 84%,
+			#45c2d378 94%,
+			#7799ff88 99%,
+			transparent
+		);
+		transform: rotate(-32deg);
+		filter: blur(30px);
+	}
+	& .sidebar,
+	& .surface {
+		border: 1px solid var(--border);
+		border-radius: var(--frame-radius);
+		background: linear-gradient(145deg, #ffffff0b, #ffffff01 45%), #0b122584;
+		box-shadow: var(--panel-shadow);
+		-webkit-backdrop-filter: blur(20px) saturate(125%);
+		backdrop-filter: blur(20px) saturate(125%);
+	}
+	& .sidebar,
+	& .activity {
+		background-color: #0c102885;
+	}
+	& .sidebar {
+		padding-inline: 10px;
+	}
+	& .sidebar-top {
+		height: 43px;
+	}
+	& .sidebar-bottom {
+		border-top: 1px solid var(--line);
+	}
+	& .wordmark .glyph,
+	& .byline .glyph {
+		color: #c6e3ff;
+	}
+	& .glyph circle {
+		fill: #92eedc;
+	}
+	& .nav-item.new-session,
+	& .thread-row[aria-current] {
+		background: linear-gradient(115deg, #d4dbff26, #cadfff12);
+		box-shadow:
+			inset 0 0 0 1px #ffffff19,
+			var(--glass-rim);
+		color: var(--fg);
+	}
+	& .nav-item.new-session kbd {
+		color: var(--fg-muted);
+	}
+	& .nav-item.new-session:hover:not(:disabled),
+	& .thread-row[aria-current]:hover:not(:disabled) {
+		background-color: var(--hover);
+	}
+	& .bar {
+		background: #09122421;
+	}
+	& .status i:not(.off) {
+		box-shadow: 0 0 8px var(--warn);
+	}
+	& .status i.idle {
+		box-shadow: 0 0 8px var(--ok);
+	}
+	& [aria-checked="true"] .switch::before {
+		background: var(--send-ink);
+	}
+	& .stage:not(.blank) {
+		background: linear-gradient(180deg, #0a102161, #0a102185);
+	}
+	& .welcome {
+		gap: 23px;
+	}
+	& .welcome h1 {
+		text-shadow: 0 2px 19px #0b102978;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+	}
+	& .composer {
+		border: 1px solid #e7efff40;
+		border-radius: 21px;
+		background: linear-gradient(124deg, #d9e8ff17, #ebf1ff08 57%, #a5c6ff13), #121d345e;
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow: var(--shadow);
+	}
+	& .composer:focus-within {
+		border-color: #c5dfff9c;
+		box-shadow:
+			var(--shadow),
+			0 0 0 3px #addaef0a;
+	}
+	& .composer textarea::placeholder {
+		color: #c2cce1;
+	}
+	& .tool-button,
+	& .model-info {
+		color: #dee7fa;
+	}
+	& .send {
+		background: linear-gradient(135deg, #e4f9ff, #9dcbff);
+		box-shadow:
+			var(--glass-rim),
+			0 3px 12px #71b9ff3b;
+	}
+	& .send:hover:not(:disabled) {
+		background: var(--send-hover);
+		color: var(--send-ink);
+	}
+	& .send:disabled {
+		background: #d9edff20;
+		box-shadow: var(--glass-rim);
+		color: var(--fg-muted);
+	}
+	& .suggestions button,
+	& .user,
+	& .latest {
+		background: linear-gradient(130deg, #f1f6ff0f, #f1f6ff04), #879dcf12;
+		border: 1px solid #f0f7ff29;
+		box-shadow:
+			inset 0 1px #ffffff0a,
+			0 4px 18px #0001;
+		color: var(--fg);
+	}
+	& .suggestions button,
+	& .latest {
+		-webkit-backdrop-filter: blur(16px);
+		backdrop-filter: blur(16px);
+	}
+	& .suggestions button {
+		height: 34px;
+		border-radius: 12px;
+	}
+	& .suggestions button:nth-child(2) svg {
+		color: #d3b9ff;
+	}
+	& .suggestions button:nth-child(3) svg {
+		color: var(--ok);
+	}
+	& .suggestions button:hover:not(:disabled) {
+		background: var(--selected);
+		border-color: var(--edge);
+	}
+	& .user {
+		background-color: #84b4ff12;
+	}
+	& .flyout,
+	& .modal,
+	& .dialog {
+		background: var(--float);
+		border: 1px solid var(--edge);
+		-webkit-backdrop-filter: var(--frost);
+		backdrop-filter: var(--frost);
+		box-shadow:
+			var(--shadow),
+			0 24px 64px #0003;
+	}
+	& .modal {
+		border-radius: 22px;
+	}
+	& .modal::backdrop {
+		background: #03081352;
+		-webkit-backdrop-filter: blur(5px);
+		backdrop-filter: blur(5px);
+	}
+	& .dialog .option,
+	& .dialog textarea,
+	& .dialog input:not([type="checkbox"], [type="radio"]) {
+		background-color: var(--bg-inset);
+	}
+	& .tv-card {
+		background: #0f1a326e;
+	}
+}
+
+/* Light passing through three offset panes gives the mark its depth. */
+.glass-emblem {
+	width: clamp(70px, 11vh, 91px);
+	aspect-ratio: 1;
+	position: relative;
+	isolation: isolate;
+	margin-top: 10px;
+}
+.glass-emblem::before,
+.glass-emblem::after,
+.glass-emblem span {
+	position: absolute;
+	inset: 0;
+	border-radius: 27%;
+	content: "";
+	box-shadow:
+		inset 0 1px 1px #ffffff78,
+		inset 0 -1px 1px #ffffff21;
+}
+.glass-emblem::before {
+	transform: translate(-18%, -9%) rotate(-16deg) scale(0.93);
+	background: linear-gradient(150deg, #c4baff, #8064fea1 45%, #6459ee1a);
+	filter: drop-shadow(-7px 3px 20px #8775fa4f);
+}
+.glass-emblem::after {
+	transform: translate(18%, -9%) rotate(16deg) scale(0.93);
+	background: linear-gradient(205deg, #89f1ff, #4199e597 45%, #467cff1c);
+	filter: drop-shadow(7px 3px 23px #52d8ff4a);
+}
+.glass-emblem span {
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	border: 1px solid #ffffff8c;
+	background: linear-gradient(140deg, #ffffff52, #e4f6ff0b 60%, #ffffff34);
+	-webkit-backdrop-filter: blur(13px) saturate(150%);
+	backdrop-filter: blur(13px) saturate(150%);
+	box-shadow:
+		inset 0 1px 1px #ffffff82,
+		inset 0 -2px 6px #fff2,
+		0 8px 36px #03081c42;
+}
+.glass-emblem .glyph {
+	width: 73%;
+	height: auto;
+	color: #fff;
+	filter: drop-shadow(0 2px 4px #21376044);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	[data-theme="dark"] .shell :is(.composer, .modal, .flyout, .dialog) {
+		background-color: var(--surface);
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	[data-theme="dark"]
+		.shell
+		:is(.surface, .sidebar, .composer, .modal, .flyout, .dialog, .latest, .suggestions button) {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background: var(--surface);
+	}
+	[data-theme="dark"] .shell::before,
+	[data-theme="dark"] .shell::after,
+	.glass-emblem::before,
+	.glass-emblem::after {
+		display: none;
+	}
+	.glass-emblem span {
+		background: #334982;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}

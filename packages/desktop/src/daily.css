@@ -1,0 +1,175 @@
+.project-parent {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 10px;
+	color: var(--fg-faint);
+	direction: rtl;
+	text-align: left;
+}
+.project-row:has(.project-parent) {
+	height: 48px;
+	text-align: left;
+}
+.session-filter,
+.session-editor,
+.session-item,
+.recovery {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+.session-list {
+	margin: 3px 0 8px 12px;
+	padding-left: 7px;
+	border-left: 1px solid var(--border);
+}
+.session-item {
+	position: relative;
+	margin-top: 2px;
+}
+.session-list .thread-row {
+	padding-inline: 8px;
+	gap: 7px;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	overflow: hidden;
+}
+.session-list .draft-row {
+	font-size: 12px;
+	white-space: nowrap;
+	color: var(--fg);
+	border-radius: 5px;
+}
+.draft-row span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.session-list .thread-row[aria-current] {
+	background: var(--selected);
+	color: var(--fg);
+}
+.session-item .thread-row:disabled {
+	opacity: 0.78;
+}
+.session-tools {
+	display: flex;
+	align-items: center;
+	position: absolute;
+	right: 3px;
+	opacity: 0;
+	pointer-events: none;
+}
+.session-item:hover .session-tools,
+.session-item:focus-within .session-tools {
+	opacity: 1;
+	pointer-events: auto;
+}
+.session-item:hover .thread-row,
+.session-item:focus-within .thread-row {
+	padding-right: 53px;
+	background: var(--hover);
+	color: var(--fg);
+}
+.session-tools button,
+.session-editor button,
+.session-filter button {
+	width: 23px;
+	height: 23px;
+	flex: none;
+	color: var(--fg-muted);
+}
+.session-tools button:hover:not(:disabled) {
+	background: var(--surface);
+	color: var(--brand);
+}
+.session-list .lucide {
+	width: 13px;
+	height: 13px;
+	flex: none;
+}
+.session-filter,
+.session-editor {
+	padding: 2px 3px 2px 8px;
+	border-radius: 6px;
+	border: 1px solid var(--line);
+	background: var(--bg-inset);
+	margin-block: 3px;
+}
+.session-filter:focus-within,
+.session-editor:focus-within {
+	border-color: var(--brand);
+}
+.session-list input {
+	outline: none;
+	min-width: 0;
+	flex: 1;
+	font-size: 12px;
+}
+.show-sessions {
+	font-size: 12px;
+	color: var(--fg-muted);
+	padding: 5px 10px;
+	width: 100%;
+}
+.recovery button {
+	font-size: 12px;
+	padding: 5px;
+	color: var(--brand);
+}
+.recovery {
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	margin-bottom: 6px;
+	color: var(--fg-muted);
+	font-size: 12px;
+}
+.recovery span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-right: auto;
+	max-width: 40%;
+}
+.review-pane {
+	flex-basis: clamp(300px, 34vw, 575px);
+	overflow: hidden;
+}
+.message-file {
+	margin-block: 6px;
+	white-space: normal;
+}
+.message-file summary {
+	cursor: pointer;
+	font-size: 12px;
+	color: var(--brand);
+}
+.message-file pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 240px;
+	overflow: auto;
+	font: 12px/1.6 var(--font-mono);
+}
+.session-list .thread-row[aria-current] svg {
+	color: var(--fg);
+}
+.user img {
+	display: block;
+	max-width: min(300px, 100%);
+	max-height: 200px;
+	border-radius: 8px;
+	margin-top: 6px;
+}
+@media (max-width: 1090px) {
+	.review-pane {
+		flex-basis: 295px;
+	}
+}
+@media (max-width: 800px) {
+	.review-pane {
+		flex-basis: 270px;
+	}
+}

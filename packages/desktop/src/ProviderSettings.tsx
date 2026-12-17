@@ -463,7 +463,6 @@ function ProviderEditor({ data, provider, current, locked, writing, error, cance
 
 export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspace; onSaved: () => void }) {
 	const native = isTauri();
-	const connect = w.connect;
 	const [data, setData] = useState<ProviderResult | null>(null);
 	const [attempt, setAttempt] = useState(0);
 	const [panel, setPanel] = useState<Panel | null>(null);
@@ -481,10 +480,7 @@ export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspa
 		let disposed = false;
 		void invoke<ProviderResult>("provider_settings", { request: { action: "list" } })
 			.then(result => {
-				if (disposed) return;
-				setData(result);
-				// Never gate first-time setup on a handshake that itself requires a model.
-				if (result.providers.some(provider => provider.hasKey && provider.models.length)) void connect();
+				if (!disposed) setData(result);
 			})
 			.catch(reason => {
 				if (!disposed) setError(providerError(reason, "无法读取供应商配置。"));
@@ -492,7 +488,7 @@ export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspa
 		return () => {
 			disposed = true;
 		};
-	}, [native, attempt, connect]);
+	}, [native, attempt]);
 
 	function close() {
 		setPanel(null);
@@ -534,7 +530,7 @@ export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspa
 			setData(result);
 			setNotice(request.action === "remove" ? "已删除供应商。" : "供应商已保存。");
 			close();
-			if (active || request.action === "save") onSaved();
+			onSaved();
 		} catch (reason) {
 			setError(
 				request.action === "remove"
@@ -603,8 +599,16 @@ export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspa
 						<div className="provider-line provider-notice" role="status">
 							<p>
 								{notice}
-								{!data.warning && active && "可在「当前会话」中选择模型。"}
+								{data.warning ? "" : !active ? "打开项目后即可选择模型。" : "可在「当前会话」中选择模型。"}
 							</p>
+							{w.failedProject && (
+								<button
+									disabled={w.locked}
+									onClick={() => w.failedProject && void w.connect(w.failedProject, true)}
+								>
+									重试项目
+								</button>
+							)}
 						</div>
 					)}
 					{adding
@@ -646,7 +650,7 @@ export function ProviderSettings({ workspace: w, onSaved }: { workspace: Workspa
 									<button
 										className="icon-button provider-delete"
 										aria-label={"删除 " + provider.name}
-										title={current ? "切换当前模型或断开会话后才能删除" : "删除供应商"}
+										title={current ? "切换当前模型后才能删除" : "删除供应商"}
 										aria-expanded={removing}
 										disabled={current || w.locked || !!panel}
 										onClick={event => open(event.currentTarget, { action: "remove", provider })}

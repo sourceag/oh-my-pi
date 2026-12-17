@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
 import { encodeRpcFrame, MAX_RPC_FRAME_BYTES } from "../src/modes/rpc/rpc-frame";
-import { pageRpcMessages, type RpcMessageSnapshot } from "../src/modes/rpc/rpc-messages";
+import { pageRpcMessages, RpcHistoryWindow, type RpcMessageSnapshot } from "../src/modes/rpc/rpc-messages";
 
 function message(index: number, bytes = 32 * 1024): AgentMessage {
 	return { role: "user", content: `${index}:${"x".repeat(bytes)}`, timestamp: index };
@@ -14,6 +14,22 @@ const snapshot: RpcMessageSnapshot = {
 };
 
 describe("RPC message pagination", () => {
+	it("keeps the original chronology on backward pages and invalidates old walks even in the same session", () => {
+		const messages = Array.from({ length: 7 }, (_, i) => message(i, 8));
+		const window = new RpcHistoryWindow();
+		const last = window.page("first", messages, { limit: 3 });
+		expect(last.messages.map(m => m.timestamp)).toEqual([4, 5, 6]);
+		messages.push(message(7, 8));
+		const middle = window.page("first", messages, { cursor: last.nextCursor, limit: 3 });
+		expect(middle.messages.map(m => m.timestamp)).toEqual([1, 2, 3]);
+		expect(() => window.page("second", messages, { cursor: middle.nextCursor })).toThrow(
+			"RPC message cursor is stale",
+		);
+		window.page("first", messages, { limit: 2 });
+		expect(() => window.page("first", messages, { cursor: middle.nextCursor })).toThrow(
+			"RPC message cursor is stale",
+		);
+	});
 	it("reconstructs a large history from v1-safe pages without loss or overlap", () => {
 		const messages = Array.from({ length: snapshot.messageCount }, (_, index) => message(index));
 		const reconstructed: AgentMessage[] = [];

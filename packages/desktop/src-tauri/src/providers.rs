@@ -85,14 +85,14 @@ pub async fn provider_settings(app: AppHandle, request: Value) -> Result<Value> 
 						.as_array()
 						.is_some_and(|ids| ids.iter().any(|v| v == &model.id)))
 			{
-				return Err("请先切换到其他模型或断开会话，再移除当前使用的模型或供应商".into());
+				return Err("请先切换到其他模型，再移除当前使用的模型或供应商".into());
 			}
 		}
 		let mut result = provider_request(&app, &request)?;
 		if let Some(client) = active
 			&& client.call(&ReloadModelsCommand {}).is_err()
 		{
-			result["warning"] = json!("配置已保存，当前会话刷新失败，请重新连接。");
+			result["warning"] = json!("配置已保存，当前会话刷新失败，请重新打开项目。");
 		}
 		Ok(result)
 	})
@@ -106,7 +106,7 @@ pub async fn models(
 	query: String,
 ) -> Result<GetModelPickerSnapshotResult> {
 	blocking(move || {
-		let client = app.state::<Desktop>().connection(id)?;
+		let (client, _) = app.state::<Desktop>().connection(id)?;
 		client
 			.call(&GetModelPickerSnapshotCommand { query: Some(query), limit: Some(80) })
 			.map_err(|_| "无法读取可用模型".into())
@@ -127,7 +127,7 @@ pub async fn select_model(
 			.switching
 			.try_lock()
 			.map_err(|_| "请等待会话操作结束")?;
-		let client = desktop.connection(id)?;
+		let (client, _) = desktop.connection(id)?;
 		client
 			.call(&SetModelCommand { provider, model_id, thinking_level: None, role: None })
 			.map_err(|_| "无法切换模型，请检查模型配置和凭据")?;

@@ -18,6 +18,7 @@ import type {
 	LocateOptions,
 	ProtocolHandler,
 	ResolveContext,
+	SchemeHost,
 	SchemeSpec,
 	UrlCompletion,
 } from "./types";
@@ -51,9 +52,8 @@ export class OmpProtocolHandler implements ProtocolHandler {
 	readonly scheme = "omp";
 	readonly spec: SchemeSpec = { backing: "virtual", selectors: "lines", immutable: true, linkable: true };
 
-	/** Always advertised: harness docs are embedded in every build. */
-	promptDoc(): string {
-		return ompDoc.trim();
+	promptDoc(host: SchemeHost): string | undefined {
+		return host.neutralHost ? undefined : ompDoc.trim();
 	}
 
 	async resolve(url: InternalUrl): Promise<InternalResource> {

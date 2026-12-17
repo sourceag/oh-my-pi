@@ -12,7 +12,10 @@
 
 ### Added
 
-- Build the standalone macOS model settings app with `bun run desktop:build` from a fresh checkout.
+- Build the full tokenbuddy macOS workbench with project history, streamed conversations, file and image attachments, Git review and two themes using `bun run desktop:build`.
+- Desktop custom providers now accept HTTP on private IPv4 networks and warn that credentials and messages travel in plain text.
+- Custom providers can use `auth: stored` to keep keys out of `models.yml`. RPC clients can reload credentials and model choices without restarting the session.
+- RPC clients can browse, rename and pin project sessions, load older messages, find files and review Git changes.
 - Desktop users can edit each custom model’s display name, token limits, input and tool capabilities, and reasoning levels without restarting the conversation.
 - `/reload tree` also reloads every live subagent below the current session, and `/reload` works in a subagent's view.
 - The `/reload` completion shows whether context changes are held for the warm prompt cache.

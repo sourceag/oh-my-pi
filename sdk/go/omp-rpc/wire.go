@@ -3365,6 +3365,52 @@ func (v *SessionStats) decodeFrom(raw map[string]json.RawMessage) error {
 	return nil
 }
 
+type ProjectSession struct {
+	ID       string `json:"id"`
+	Title    string `json:"title"`
+	Modified int64  `json:"modified"`
+	Pinned   bool   `json:"pinned"`
+}
+
+func (v *ProjectSession) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "ProjectSession", v.decodeFrom)
+}
+
+func (v *ProjectSession) decodeFrom(raw map[string]json.RawMessage) error {
+	var out ProjectSession
+	d := fieldDecoder{raw: raw, owner: "ProjectSession"}
+	d.required("id", &out.ID)
+	d.required("title", &out.Title)
+	d.required("modified", &out.Modified)
+	d.required("pinned", &out.Pinned)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
+type WorkspaceChange struct {
+	Path   string `json:"path"`
+	Status string `json:"status"`
+}
+
+func (v *WorkspaceChange) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "WorkspaceChange", v.decodeFrom)
+}
+
+func (v *WorkspaceChange) decodeFrom(raw map[string]json.RawMessage) error {
+	var out WorkspaceChange
+	d := fieldDecoder{raw: raw, owner: "WorkspaceChange"}
+	d.required("path", &out.Path)
+	d.required("status", &out.Status)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
 type MessagesPage struct {
 	Messages      []AgentMessage `json:"messages"`
 	TotalMessages int64          `json:"totalMessages"`
@@ -8071,6 +8117,71 @@ func (v *SetCacheWarmingResult) decodeFrom(raw map[string]json.RawMessage) error
 	return nil
 }
 
+type ListSessionsResult struct {
+	Sessions []ProjectSession `json:"sessions"`
+}
+
+func (v *ListSessionsResult) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "ListSessionsResult", v.decodeFrom)
+}
+
+func (v *ListSessionsResult) decodeFrom(raw map[string]json.RawMessage) error {
+	var out ListSessionsResult
+	d := fieldDecoder{raw: raw, owner: "ListSessionsResult"}
+	d.required("sessions", &out.Sessions)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
+type ProjectFilesResult struct {
+	Files []string `json:"files"`
+}
+
+func (v *ProjectFilesResult) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "ProjectFilesResult", v.decodeFrom)
+}
+
+func (v *ProjectFilesResult) decodeFrom(raw map[string]json.RawMessage) error {
+	var out ProjectFilesResult
+	d := fieldDecoder{raw: raw, owner: "ProjectFilesResult"}
+	d.required("files", &out.Files)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
+type WorkspaceChangesResult struct {
+	Root     string            `json:"root"`
+	Baseline string            `json:"baseline"`
+	Files    []WorkspaceChange `json:"files"`
+	Diff     *string           `json:"diff,omitempty"`
+	Notice   *string           `json:"notice,omitempty"`
+}
+
+func (v *WorkspaceChangesResult) UnmarshalJSON(data []byte) error {
+	return decodeWith(data, "WorkspaceChangesResult", v.decodeFrom)
+}
+
+func (v *WorkspaceChangesResult) decodeFrom(raw map[string]json.RawMessage) error {
+	var out WorkspaceChangesResult
+	d := fieldDecoder{raw: raw, owner: "WorkspaceChangesResult"}
+	d.required("root", &out.Root)
+	d.required("baseline", &out.Baseline)
+	d.required("files", &out.Files)
+	d.optional("diff", &out.Diff)
+	d.optional("notice", &out.Notice)
+	if d.err != nil {
+		return d.err
+	}
+	*v = out
+	return nil
+}
+
 type GetSessionLeaseResult struct {
 	Held    []string `json:"held"`
 	Unknown []string `json:"unknown"`
@@ -8905,6 +9016,62 @@ func (c Commands) AbortBash(ctx context.Context) error {
 	return c.call(ctx, "abort_bash", nil, 0, nil)
 }
 
+// ListSessions sends "list_sessions": Saved sessions in the active project directory, pinned first.
+func (c Commands) ListSessions(ctx context.Context) ([]ProjectSession, error) {
+	var out ListSessionsResult
+	err := c.call(ctx, "list_sessions", nil, 0, &out)
+	return out.Sessions, err
+}
+
+// UpdateSessionCommand holds the parameters of "update_session".
+type UpdateSessionCommand struct {
+	SessionID string  `json:"sessionId"`
+	Title     *string `json:"title,omitempty"`
+	Pinned    *bool   `json:"pinned,omitempty"`
+}
+
+// UpdateSession sends "update_session": Rename or set the pinned state of one session in the active project. Supply exactly one field.
+func (c Commands) UpdateSession(ctx context.Context, p UpdateSessionCommand) error {
+	return c.call(ctx, "update_session", p, 0, nil)
+}
+
+// ProjectFilesCommand holds the parameters of "project_files".
+type ProjectFilesCommand struct {
+	Query string `json:"query"`
+}
+
+// ProjectFiles sends "project_files": Find project-relative paths for file mentions.
+func (c Commands) ProjectFiles(ctx context.Context, p ProjectFilesCommand) ([]string, error) {
+	var out ProjectFilesResult
+	err := c.call(ctx, "project_files", p, 0, &out)
+	return out.Files, err
+}
+
+// WorkspaceChangesCommand holds the parameters of "workspace_changes".
+type WorkspaceChangesCommand struct {
+	File *string `json:"file,omitempty"`
+}
+
+// WorkspaceChanges sends "workspace_changes": Read workspace changes and optionally the patch for a listed file.
+func (c Commands) WorkspaceChanges(ctx context.Context, p WorkspaceChangesCommand) (WorkspaceChangesResult, error) {
+	var out WorkspaceChangesResult
+	err := c.call(ctx, "workspace_changes", p, 0, &out)
+	return out, err
+}
+
+// GetHistoryPageCommand holds the parameters of "get_history_page".
+type GetHistoryPageCommand struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+// GetHistoryPage sends "get_history_page": Start at the newest messages, then page toward older ones. Messages within each page stay chronological. Starting another walk replaces the snapshot.
+func (c Commands) GetHistoryPage(ctx context.Context, p GetHistoryPageCommand) (MessagesPage, error) {
+	var out MessagesPage
+	err := c.call(ctx, "get_history_page", p, 0, &out)
+	return out, err
+}
+
 // GetSessionStats sends "get_session_stats": Session statistics.
 func (c Commands) GetSessionStats(ctx context.Context) (SessionStats, error) {
 	var out SessionStats
@@ -8942,6 +9109,8 @@ type SwitchSessionCommand struct {
 	SessionID   *string `json:"sessionId,omitempty"`
 	Provider    *string `json:"provider,omitempty"`
 	ModelID     *string `json:"modelId,omitempty"`
+	// Require an exact id in the current project directory, without global fallback.
+	ProjectOnly *bool `json:"projectOnly,omitempty"`
 }
 
 // SwitchSession sends "switch_session": Switch to another session, named by exactly one of `sessionPath` (its file) or `sessionId` (resolved as `--resume <id>` resolves it: this session's directory first, then every project's, following a conversation that went on in another file). Give provider and modelId together to override the saved model; otherwise an unavailable saved model fails the request and keeps the current session.

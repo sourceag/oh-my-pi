@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.workspace.json",
-  "include": ["src", "scripts", "test"],
+  "include": ["src", "vite.config.ts", "scripts", "test"],
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["bun", "react", "react-dom"]

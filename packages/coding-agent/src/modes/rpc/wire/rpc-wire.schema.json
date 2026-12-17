@@ -628,6 +628,61 @@
 				"clientOmit": []
 			},
 			{
+				"name": "list_sessions",
+				"doc": "Saved sessions in the active project directory, pinned first.",
+				"params": null,
+				"result": "ListSessionsResult",
+				"nullable": false,
+				"unwrap": "sessions",
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
+				"name": "update_session",
+				"doc": "Rename or set the pinned state of one session in the active project. Supply exactly one field.",
+				"params": "UpdateSessionParams",
+				"result": null,
+				"nullable": false,
+				"unwrap": null,
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
+				"name": "project_files",
+				"doc": "Find project-relative paths for file mentions.",
+				"params": "ProjectFilesParams",
+				"result": "ProjectFilesResult",
+				"nullable": false,
+				"unwrap": "files",
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
+				"name": "workspace_changes",
+				"doc": "Read workspace changes and optionally the patch for a listed file.",
+				"params": "WorkspaceChangesParams",
+				"result": "WorkspaceChangesResult",
+				"nullable": false,
+				"unwrap": null,
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
+				"name": "get_history_page",
+				"doc": "Start at the newest messages, then page toward older ones. Messages within each page stay chronological. Starting another walk replaces the snapshot.",
+				"params": "GetHistoryPageParams",
+				"result": "MessagesPage",
+				"nullable": false,
+				"unwrap": null,
+				"timeoutMs": null,
+				"completion": null,
+				"clientOmit": []
+			},
+			{
 				"name": "get_session_stats",
 				"doc": "Session statistics.",
 				"params": null,
@@ -3583,6 +3638,44 @@
 				"tokens",
 				"premiumRequests",
 				"cost"
+			]
+		},
+		"ProjectSession": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"title": {
+					"type": "string"
+				},
+				"modified": {
+					"type": "integer"
+				},
+				"pinned": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"title",
+				"modified",
+				"pinned"
+			]
+		},
+		"WorkspaceChange": {
+			"type": "object",
+			"properties": {
+				"path": {
+					"type": "string"
+				},
+				"status": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"path",
+				"status"
 			]
 		},
 		"MessagesPage": {
@@ -7420,6 +7513,109 @@
 				"command"
 			]
 		},
+		"ListSessionsResult": {
+			"type": "object",
+			"properties": {
+				"sessions": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/ProjectSession"
+					}
+				}
+			},
+			"required": [
+				"sessions"
+			]
+		},
+		"UpdateSessionParams": {
+			"type": "object",
+			"properties": {
+				"sessionId": {
+					"type": "string"
+				},
+				"title": {
+					"type": "string"
+				},
+				"pinned": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"sessionId"
+			]
+		},
+		"ProjectFilesParams": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"query"
+			]
+		},
+		"ProjectFilesResult": {
+			"type": "object",
+			"properties": {
+				"files": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"files"
+			]
+		},
+		"WorkspaceChangesParams": {
+			"type": "object",
+			"properties": {
+				"file": {
+					"type": "string"
+				}
+			}
+		},
+		"WorkspaceChangesResult": {
+			"type": "object",
+			"properties": {
+				"root": {
+					"type": "string"
+				},
+				"baseline": {
+					"type": "string"
+				},
+				"files": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/WorkspaceChange"
+					}
+				},
+				"diff": {
+					"type": "string"
+				},
+				"notice": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"root",
+				"baseline",
+				"files"
+			]
+		},
+		"GetHistoryPageParams": {
+			"type": "object",
+			"properties": {
+				"cursor": {
+					"type": "string"
+				},
+				"limit": {
+					"type": "integer"
+				}
+			}
+		},
 		"GetSessionLeaseParams": {
 			"type": "object",
 			"properties": {
@@ -7488,6 +7684,10 @@
 				},
 				"modelId": {
 					"type": "string"
+				},
+				"projectOnly": {
+					"type": "boolean",
+					"description": "Require an exact id in the current project directory, without global fallback."
 				}
 			}
 		},

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 191" fill="none" stroke="#3d4546" stroke-width=".9" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="3.5" height="3.5">
+      <path d="M-1 1 1-1M0 3.5 3.5 0M2.5 4.5 4.5 2.5" stroke-width=".55" stroke="#777970"/>
+    </pattern>
+    <pattern id="louvres" patternUnits="userSpaceOnUse" width="4.5" height="4.5">
+      <path d="M1 0V4.5" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="parapet" patternUnits="userSpaceOnUse" width="8" height="8">
+      <path d="M1 0V8" stroke-width=".6"/>
+    </pattern>
+    <g id="tree" stroke-width=".75">
+      <path d="M-2 0Q1-18-2-34L-12-48M2 0Q0-11 3-25L13-39M2-24 24-36M-1-18-16-34-24-37M0-23 0-51 8-63M0-43-9-58M8-32 8-43 17-51M-7-24-19-28"/>
+      <path d="M-29-43C-36-47-34-55-28-56Q-32-67-22-69C-25-76-16-83-11-81Q-6-92 4-86Q16-88 17-78Q30-77 28-64C37-62 38-49 31-47Q37-34 23-32C22-25 14-24 8-26M-7-26Q-14-19-21-27C-31-25-36-37-29-43Z"/>
+      <path d="M-28-47Q-26-56-19-54M-12-74Q-5-81 3-75M14-67Q24-70 26-60M20-42Q25-41 26-49M-18-62Q-10-70-6-65M-6-41Q-20-38-20-47M7-57Q15-63 18-56" stroke="#939085" stroke-width=".65"/>
+    </g>
+  </defs>
+  <!-- Dimension strings, extension lines and structural axes. -->
+  <g stroke="#817f74" stroke-width=".6">
+    <path d="M111 156V19M222 174V19M333 172V19M444 171V19" stroke-dasharray="13 3 2 3"/>
+    <path d="M94 30H463M111 23V38M222 23V38M333 23V38M444 23V38M107 34l8-8m103 8 8-8m103 8 8-8m103 8 8-8"/>
+    <path d="M144 54H53M97 101H53M53 148H90M66 43V163M62 58l8-8m-8 55 8-8m-8 55 8-8"/>
+    <path d="M16 149H558M7 154H546M137 60H562M425 101H560" stroke-dasharray="3 4"/>
+    <path d="M142 44V166M462 41V170M100 89V164M426 89V161" stroke-width=".4"/>
+  </g>
+  <g stroke="none" fill="#676b64" font-family="Menlo,monospace" font-size="9" text-anchor="middle" letter-spacing=".6">
+    <text x="166.5" y="24">6 000</text><text x="277.5" y="24">6 000</text><text x="388.5" y="24">6 000</text>
+    <text transform="translate(60 77) rotate(-90)">2 540</text><text transform="translate(60 124) rotate(-90)">2 540</text>
+  </g>
+  <!-- A cantilevered studio, with a recessed stair and glazed reading room. -->
+  <path fill="#f8f7ef" d="M143 54H462V102H425V148H99V95H161V61H143Z" stroke-width="1.3"/>
+  <path d="M143 58H462M161 61H462M101 99H425M99 102H425M94 148H446M88 151H450"/>
+  <path d="M161 61H462V65H170V95H161Z" fill="url(#hatch)" stroke-width=".55"/>
+  <path d="M170 65H271V95H170Z" fill="#e2e6e3"/>
+  <path d="M172 66V94M192 65V95M194 65V95M218 65V95M220 65V95M244 65V95M246 65V95M269 65V95M170 89H271" stroke-width=".8"/>
+  <path d="M177 77l7-7m-4 9 9-9m39 13 11-11m-6 11 6-6" stroke="#919b97" stroke-width=".55"/>
+  <path d="M274 65H366V95H274ZM373 65H395V95H373Z" fill="url(#louvres)"/>
+  <path d="M366 65V95M369 65V95M399 65H453V95H399ZM426 65V94M428 65V94M457 65V96M425 95H462"/>
+  <path d="M300 53V43H339V54M305 47H339M344 53V37M341 39H347" stroke-width=".85"/>
+  <path d="M99 95H425V102H99ZM111 102H425V109H111Z" fill="url(#hatch)"/>
+  <path d="M99 95H425V99H99ZM111 102H115V148H111ZM218 102H224V148H218ZM330 102H336V148H330ZM418 102H425V148H418Z" fill="#f8f7ef"/>
+  <path d="M115 109H218V148H115Z" fill="#e2e6e3"/>
+  <path d="M117 109V148M140 109V148M142 109V148M165 109V148M167 109V148M190 109V148M192 109V148M216 109V148M115 144H218M115 116H218"/>
+  <path d="M125 140l9-9m-5 10 6-6m38-6 7-7m-5 9 9-9" stroke="#919b97" stroke-width=".6"/>
+  <path d="M224 109H330V148H224ZM224 145H330M236 109V145M239 109V145M316 109V145"/>
+  <path d="M247 145V118H265V145Z" stroke="#9b4f31" fill="#c66b45" fill-opacity=".85"/>
+  <path d="M250 120V143M261 132V136" stroke="#783e2b"/>
+  <path d="M271 145h6v-4h6v-4h6v-4h6v-4h6v-4h6v-4h6v-4h6v-4h6v-4M271 136l42-28M276 133v10M294 121v9"/>
+  <path d="M336 109H418V148H336Z" fill="url(#parapet)"/>
+  <path d="M337 112H418V133H337Z" fill="#f8f7ef"/><path d="M340 115H415V130H340ZM358 115V130M377 115V130M396 115V130"/>
+  <path d="M93 151H450V156H93Z" fill="url(#hatch)"/>
+  <path d="M27 156H543M233 148H303V151M228 151H309V154M223 154H314V156" stroke-width="1.25"/>
+  <path d="M53 159H163M93 162H132M320 159H456M360 162H414M484 159H516" stroke-width=".5"/>
+  <use href="#tree" transform="translate(490 156) scale(.97)"/><use href="#tree" transform="translate(88 156) scale(.6)"/>
+  <g stroke="#a94e32" stroke-width=".8">
+    <path d="M521 54h42m-33 0-4-6h8l-4 6m-9 47h42m-33 0-4-6h8l-4 6m-9 47h42m-33 0-4-6h8l-4 6"/>
+    <path d="M111 156v15m111-15v15m111-15v15m111-15v15" stroke-dasharray="2 2"/>
+    <circle cx="111" cy="177" r="6.5"/><circle cx="222" cy="177" r="6.5"/><circle cx="333" cy="177" r="6.5"/><circle cx="444" cy="177" r="6.5"/>
+  </g>
+  <g font-family="Menlo,monospace" font-size="8.5" stroke="none" fill="#a94e32"><text x="536" y="49">+5.08</text><text x="536" y="96">+2.54</text><text x="536" y="143">±0.00</text>
+    <g text-anchor="middle"><text x="111" y="180">1</text><text x="222" y="180">2</text><text x="333" y="180">3</text><text x="444" y="180">4</text></g>
+  </g>
+</svg>

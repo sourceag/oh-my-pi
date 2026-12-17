@@ -64,13 +64,12 @@ function ModelSettings({ workspace: w }: { workspace: Workspace }) {
 								<ReasoningLevel workspace={w} />
 							</div>
 						)}
+						{w.active && <p className="settings-note">任务结束后可以切换模型和推理等级。</p>}
 					</>
 				) : (
-					<p className="settings-note">
-						{w.connecting ? "正在读取本机模型…" : "添加供应商并保存模型后，即可在这里切换模型和推理等级。"}
-					</p>
+					<p className="settings-note">打开项目并连接后，可以在这里为当前会话选择模型和推理等级。</p>
 				)}
-				{w.error && (
+				{connected && w.error && (
 					<p role="alert" className="settings-error">
 						{w.error}
 					</p>
@@ -80,7 +79,7 @@ function ModelSettings({ workspace: w }: { workspace: Workspace }) {
 				workspace={w}
 				onSaved={() => {
 					setPicking(false);
-					void w.refreshModelSettings();
+					if (connected) void w.refreshModelSettings();
 				}}
 			/>
 		</>

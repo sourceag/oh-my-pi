@@ -94,6 +94,7 @@ export function pageRpcMessages(
 	messages: readonly AgentMessage[],
 	snapshot: RpcMessageSnapshot,
 	options: RpcMessagesPageOptions = {},
+	fromEnd = false,
 ): RpcMessagesPage {
 	if (snapshot.messageCount !== messages.length)
 		throw new Error("RPC message snapshot does not match current messages");
@@ -111,7 +112,8 @@ export function pageRpcMessages(
 	const page: AgentMessage[] = [];
 	let pageBytes = 2;
 	while (offset + page.length < messages.length && page.length < limit) {
-		const message = messages[offset + page.length];
+		const index = offset + page.length;
+		const message = messages[fromEnd ? messages.length - index - 1 : index];
 		const messageBytes = Buffer.byteLength(stringifyJsonLine(message), "utf8") + (page.length === 0 ? 0 : 1);
 		if (page.length > 0 && pageBytes + messageBytes > MAX_RPC_MESSAGE_PAGE_BYTES) break;
 		page.push(message);
@@ -120,8 +122,34 @@ export function pageRpcMessages(
 
 	const nextOffset = offset + page.length;
 	return {
-		messages: page,
+		messages: fromEnd ? page.reverse() : page,
 		...(nextOffset < messages.length ? { nextCursor: encodeCursor(snapshot, nextOffset) } : {}),
 		totalMessages: messages.length,
 	};
+}
+
+/** A window into the conversation as it was when a viewer attached. Live events
+ * append after this window, so new turns do not move offsets or duplicate rows.
+ * Keep references, never a second serialized copy of the transcript. */
+export class RpcHistoryWindow {
+	#window?: { snapshot: RpcMessageSnapshot; messages: readonly AgentMessage[] };
+
+	reset(): void {
+		this.#window = undefined;
+	}
+
+	page(sessionId: string, messages: readonly AgentMessage[], options: RpcMessagesPageOptions): RpcMessagesPage {
+		if (options.cursor === undefined) {
+			this.#window = {
+				snapshot: { sessionId, leafId: crypto.randomUUID(), messageCount: messages.length },
+				messages: messages.slice(),
+			};
+		}
+		const window = this.#window;
+		if (!window || sessionId !== window.snapshot.sessionId)
+			throw new RpcMessagesPageError(RPC_MESSAGES_PAGE_STALE_ERROR, "stale_cursor");
+		const result = pageRpcMessages(window.messages, window.snapshot, options, true);
+		if (!result.nextCursor) this.reset();
+		return result;
+	}
 }

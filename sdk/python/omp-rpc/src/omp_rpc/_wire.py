@@ -966,6 +966,20 @@ class SessionStats:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class ProjectSession:
+    id: str
+    title: str
+    modified: int
+    pinned: bool
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
+class WorkspaceChange:
+    path: str
+    status: str
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class MessagesPage:
     messages: tuple[AgentMessage, ...]
     total_messages: int
@@ -1876,6 +1890,15 @@ class GetModelPickerSnapshotResult:
 
 
 @dataclass(slots=True, frozen=True, kw_only=True)
+class WorkspaceChangesResult:
+    root: str
+    baseline: str
+    files: tuple[WorkspaceChange, ...]
+    diff: str | None = None
+    notice: str | None = None
+
+
+@dataclass(slots=True, frozen=True, kw_only=True)
 class GetSessionLeaseResult:
     held: tuple[str, ...]
     unknown: tuple[str, ...]
@@ -2522,6 +2545,24 @@ def parse_session_stats(value: object, path: str = "SessionStats") -> SessionSta
         routed_models=optional(payload, "routedModels", record(decode_float), path),
         edit_rejections=optional(payload, "editRejections", record(decode_float), path),
         context_usage=optional(payload, "contextUsage", parse_context_usage, path),
+    )
+
+
+def parse_project_session(value: object, path: str = "ProjectSession") -> ProjectSession:
+    payload = expect_object(value, path)
+    return ProjectSession(
+        id=required(payload, "id", decode_str, path),
+        title=required(payload, "title", decode_str, path),
+        modified=required(payload, "modified", decode_int, path),
+        pinned=required(payload, "pinned", decode_bool, path),
+    )
+
+
+def parse_workspace_change(value: object, path: str = "WorkspaceChange") -> WorkspaceChange:
+    payload = expect_object(value, path)
+    return WorkspaceChange(
+        path=required(payload, "path", decode_str, path),
+        status=required(payload, "status", decode_str, path),
     )
 
 
@@ -3542,6 +3583,17 @@ def parse_get_model_picker_snapshot_result(value: object, path: str = "GetModelP
     )
 
 
+def parse_workspace_changes_result(value: object, path: str = "WorkspaceChangesResult") -> WorkspaceChangesResult:
+    payload = expect_object(value, path)
+    return WorkspaceChangesResult(
+        root=required(payload, "root", decode_str, path),
+        baseline=required(payload, "baseline", decode_str, path),
+        files=required(payload, "files", array(parse_workspace_change), path),
+        diff=optional(payload, "diff", decode_str, path),
+        notice=optional(payload, "notice", decode_str, path),
+    )
+
+
 def parse_get_session_lease_result(value: object, path: str = "GetSessionLeaseResult") -> GetSessionLeaseResult:
     payload = expect_object(value, path)
     return GetSessionLeaseResult(
@@ -4024,6 +4076,43 @@ class WireClient:
         params: dict[str, object] = {}
         self._command("abort_bash", params)
 
+    def list_sessions(self) -> tuple[ProjectSession, ...]:
+        """Saved sessions in the active project directory, pinned first."""
+        params: dict[str, object] = {}
+        return required(expect_object(self._command("list_sessions", params), "list_sessions"), "sessions", array(parse_project_session), "list_sessions")
+
+    def update_session(self, session_id: str, *, title: str | None = None, pinned: bool | None = None) -> None:
+        """Rename or set the pinned state of one session in the active project. Supply exactly one field."""
+        params: dict[str, object] = {}
+        params["sessionId"] = session_id
+        if title is not None:
+            params["title"] = title
+        if pinned is not None:
+            params["pinned"] = pinned
+        self._command("update_session", params)
+
+    def project_files(self, query: str) -> tuple[str, ...]:
+        """Find project-relative paths for file mentions."""
+        params: dict[str, object] = {}
+        params["query"] = query
+        return required(expect_object(self._command("project_files", params), "project_files"), "files", array(decode_str), "project_files")
+
+    def workspace_changes(self, file: str | None = None) -> WorkspaceChangesResult:
+        """Read workspace changes and optionally the patch for a listed file."""
+        params: dict[str, object] = {}
+        if file is not None:
+            params["file"] = file
+        return parse_workspace_changes_result(self._command("workspace_changes", params), "workspace_changes")
+
+    def get_history_page(self, *, cursor: str | None = None, limit: int | None = None) -> MessagesPage:
+        """Start at the newest messages, then page toward older ones. Messages within each page stay chronological. Starting another walk replaces the snapshot."""
+        params: dict[str, object] = {}
+        if cursor is not None:
+            params["cursor"] = cursor
+        if limit is not None:
+            params["limit"] = limit
+        return parse_messages_page(self._command("get_history_page", params), "get_history_page")
+
     def get_session_stats(self) -> SessionStats:
         """Session statistics."""
         params: dict[str, object] = {}
@@ -4042,7 +4131,7 @@ class WireClient:
             params["outputPath"] = str(output_path)
         return Path(required(expect_object(self._command("export_html", params), "export_html"), "path", decode_str, "export_html"))
 
-    def switch_session(self, *, session_path: str | Path | None = None, session_id: str | None = None, provider: str | None = None, model_id: str | None = None) -> CancellationResult:
+    def switch_session(self, *, session_path: str | Path | None = None, session_id: str | None = None, provider: str | None = None, model_id: str | None = None, project_only: bool | None = None) -> CancellationResult:
         """Switch to another session, named by exactly one of `sessionPath` (its file) or `sessionId` (resolved as `--resume <id>` resolves it: this session's directory first, then every project's, following a conversation that went on in another file). Give provider and modelId together to override the saved model; otherwise an unavailable saved model fails the request and keeps the current session."""
         params: dict[str, object] = {}
         if session_path is not None:
@@ -4053,6 +4142,8 @@ class WireClient:
             params["provider"] = provider
         if model_id is not None:
             params["modelId"] = model_id
+        if project_only is not None:
+            params["projectOnly"] = project_only
         return parse_cancellation_result(self._command("switch_session", params), "switch_session")
 
     def branch(self, entry_id: str) -> BranchResult:
@@ -4551,6 +4642,7 @@ __all__ = [
     "OpenSessionResult",
     "OpenUrlUiRequest",
     "ParentIrc",
+    "ProjectSession",
     "PromoteQueuedMessageResult",
     "PromptAck",
     "PromptError",
@@ -4634,6 +4726,8 @@ __all__ = [
     "UserContent",
     "UserMessage",
     "WidgetPlacement",
+    "WorkspaceChange",
+    "WorkspaceChangesResult",
     "parse_abort_and_deliver_queue_result",
     "parse_abort_and_restore_queue_result",
     "parse_advisor_catchup_end_event",
@@ -4750,6 +4844,7 @@ __all__ = [
     "parse_open_session_result",
     "parse_open_url_ui_request",
     "parse_parent_irc",
+    "parse_project_session",
     "parse_promote_queued_message_result",
     "parse_prompt_ack",
     "parse_prompt_error",
@@ -4818,4 +4913,6 @@ __all__ = [
     "parse_usage_limit_wrap_up",
     "parse_user_content",
     "parse_user_message",
+    "parse_workspace_change",
+    "parse_workspace_changes_result",
 ]

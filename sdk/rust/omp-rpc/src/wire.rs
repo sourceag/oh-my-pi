@@ -3619,6 +3619,20 @@ pub struct SessionStats {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectSession {
+	pub id: String,
+	pub title: String,
+	pub modified: i64,
+	pub pinned: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WorkspaceChange {
+	pub path: String,
+	pub status: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MessagesPage {
 	pub messages: Vec<AgentMessage>,
 	#[serde(rename = "totalMessages")]
@@ -5933,6 +5947,56 @@ pub struct BashParams {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ListSessionsResult {
+	pub sessions: Vec<ProjectSession>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UpdateSessionParams {
+	#[serde(rename = "sessionId")]
+	pub session_id: String,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub title: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub pinned: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectFilesParams {
+	pub query: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectFilesResult {
+	pub files: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WorkspaceChangesParams {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub file: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WorkspaceChangesResult {
+	pub root: String,
+	pub baseline: String,
+	pub files: Vec<WorkspaceChange>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub diff: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub notice: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GetHistoryPageParams {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub cursor: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub limit: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GetSessionLeaseParams {
 	#[serde(rename = "sessionIds")]
 	pub session_ids: Vec<String>,
@@ -5965,6 +6029,9 @@ pub struct SwitchSessionParams {
 	pub provider: Option<String>,
 	#[serde(rename = "modelId", default, skip_serializing_if = "Option::is_none")]
 	pub model_id: Option<String>,
+	/// Require an exact id in the current project directory, without global fallback.
+	#[serde(rename = "projectOnly", default, skip_serializing_if = "Option::is_none")]
+	pub project_only: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -7554,6 +7621,94 @@ impl Command for AbortBashCommand {
 	}
 }
 
+/// Saved sessions in the active project directory, pinned first.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct ListSessionsCommand {}
+
+impl Command for ListSessionsCommand {
+	const NAME: &'static str = "list_sessions";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = Vec<ProjectSession>;
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		serde_json::from_value::<ListSessionsResult>(data.unwrap_or_else(|| Value::Object(Map::new()))).map(|result| result.sessions)
+	}
+}
+
+/// Rename or set the pinned state of one session in the active project. Supply exactly one field.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UpdateSessionCommand {
+	#[serde(rename = "sessionId")]
+	pub session_id: String,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub title: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub pinned: Option<bool>,
+}
+
+impl Command for UpdateSessionCommand {
+	const NAME: &'static str = "update_session";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = ();
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		let _ = data;
+		Ok(())
+	}
+}
+
+/// Find project-relative paths for file mentions.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectFilesCommand {
+	pub query: String,
+}
+
+impl Command for ProjectFilesCommand {
+	const NAME: &'static str = "project_files";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = Vec<String>;
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		serde_json::from_value::<ProjectFilesResult>(data.unwrap_or_else(|| Value::Object(Map::new()))).map(|result| result.files)
+	}
+}
+
+/// Read workspace changes and optionally the patch for a listed file.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct WorkspaceChangesCommand {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub file: Option<String>,
+}
+
+impl Command for WorkspaceChangesCommand {
+	const NAME: &'static str = "workspace_changes";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = WorkspaceChangesResult;
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		serde_json::from_value::<WorkspaceChangesResult>(data.unwrap_or_else(|| Value::Object(Map::new())))
+	}
+}
+
+/// Start at the newest messages, then page toward older ones. Messages within each page stay chronological. Starting another walk replaces the snapshot.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct GetHistoryPageCommand {
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub cursor: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub limit: Option<i64>,
+}
+
+impl Command for GetHistoryPageCommand {
+	const NAME: &'static str = "get_history_page";
+	const TIMEOUT_MS: Option<u64> = None;
+	type Output = MessagesPage;
+
+	fn decode(data: Option<Value>) -> Result<Self::Output, serde_json::Error> {
+		serde_json::from_value::<MessagesPage>(data.unwrap_or_else(|| Value::Object(Map::new())))
+	}
+}
+
 /// Session statistics.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct GetSessionStatsCommand {}
@@ -7613,6 +7768,9 @@ pub struct SwitchSessionCommand {
 	pub provider: Option<String>,
 	#[serde(rename = "modelId", default, skip_serializing_if = "Option::is_none")]
 	pub model_id: Option<String>,
+	/// Require an exact id in the current project directory, without global fallback.
+	#[serde(rename = "projectOnly", default, skip_serializing_if = "Option::is_none")]
+	pub project_only: Option<bool>,
 }
 
 impl Command for SwitchSessionCommand {
